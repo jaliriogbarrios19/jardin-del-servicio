@@ -1,0 +1,3744 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Jardín del Servicio</title>
+<style>
+:root{
+  --bg:#FAF6EE; --ink:#1F2933; --verde:#2E7D5B; --verde-suave:#DDEEE2;
+  --dorado:#C9962B; --dorado-suave:#F6ECD4; --rojo:#B4443C; --rojo-suave:#F6DFDC;
+  --borde:#E7DFC9; --tarjeta:#FFFFFF; --tenue:#5A6B7A;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:17px;line-height:1.5;overflow-x:hidden}
+#app{max-width:600px;margin:0 auto;padding:12px 12px 48px}
+.screen{display:none}
+.screen.active{display:block;animation:aparecer .25s ease-out}
+@keyframes aparecer{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:1.7rem;margin:8px 0 2px;color:var(--verde);text-align:center}
+h2{font-size:1.25rem;margin:0 0 8px}
+p{margin:8px 0}
+.hero{padding:18px 0 6px;text-align:center}
+.hero .flor-hero{font-size:2.6rem;line-height:1}
+.sub{text-align:center;margin:0 0 14px;color:var(--tenue)}
+.card{background:var(--tarjeta);border:1px solid var(--borde);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(31,41,51,.05)}
+.hint{color:var(--tenue);font-size:.95rem;margin:4px 0 12px}
+.reglas{padding-left:22px;margin:6px 0}
+.reglas li{margin:8px 0}
+.btn{display:inline-block;min-height:48px;padding:12px 18px;font-size:1.05rem;font-weight:600;font-family:inherit;border-radius:14px;border:2px solid transparent;cursor:pointer;background:#fff;color:var(--ink);touch-action:manipulation}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--verde);color:#fff;width:100%}
+.btn.dorado{background:var(--dorado);color:#fff;width:100%}
+.btn.sec{background:#fff;border-color:var(--verde);color:var(--verde)}
+.btn.peligro{border-color:var(--rojo);color:var(--rojo)}
+.btn.big{min-height:56px;font-size:1.15rem}
+.btn:disabled{opacity:.55;cursor:default}
+.fila-botones{display:flex;gap:10px;margin:10px 0}
+.fila-botones .btn{flex:1}
+input.nombre{width:100%;min-height:48px;font-size:1.05rem;font-family:inherit;padding:10px 14px;border:2px solid var(--borde);border-radius:12px;background:#FDFBF5;color:var(--ink);margin:6px 0}
+input.nombre:focus{outline:none;border-color:var(--verde)}
+.msg-error{color:var(--rojo);font-weight:600;min-height:1.2em;margin:8px 0 0}
+.turn-banner{position:sticky;top:0;z-index:5;background:var(--verde);color:#fff;border-radius:14px;padding:10px 14px;font-weight:700;text-align:center;margin:6px 0 10px;box-shadow:0 2px 8px rgba(31,41,51,.15)}
+.ficha{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:.8rem;font-weight:700;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25);flex:none}
+.ficha-mini{width:22px;height:22px;font-size:.75rem;vertical-align:middle;margin-right:6px}
+#jardin-mini{margin:4px 0 2px}
+#jardin-mini svg{display:block;width:100%;height:auto}
+.flor{transform-box:fill-box;transform-origin:50% 100%;transform:scale(0);transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.flor.florecida{transform:scale(1)}
+.celebra .flor.florecida{animation:balanceo 2.2s ease-in-out infinite alternate}
+@keyframes balanceo{from{transform:rotate(-4deg) scale(1)}to{transform:rotate(4deg) scale(1.06)}}
+#tablero{display:flex;flex-direction:column-reverse;gap:8px;margin:10px 0}
+.fila-tablero{display:flex;gap:8px;justify-content:center}
+.fila-tablero.invertida{flex-direction:row-reverse}
+.casilla{position:relative;flex:1 1 0;min-width:0;min-height:72px;max-width:110px;aspect-ratio:1.1;border-radius:48% 52% 45% 55%/55% 46% 54% 45%;background:#F1EAD8;border:2px dashed #D8CDB0;display:flex;align-items:center;justify-content:center;transition:background .3s,border-color .3s}
+.casilla .num{position:absolute;top:3px;left:0;right:0;text-align:center;font-size:.75rem;font-weight:700;color:#8A7A55}
+.casilla.meta{border-color:var(--dorado)}
+.casilla.p-verde{background:var(--verde-suave);border:2px solid var(--verde)}
+.casilla.p-amarillo{background:var(--dorado-suave);border:2px solid var(--dorado)}
+.casilla.p-rojo{background:var(--rojo-suave);border:2px solid var(--rojo)}
+.casilla .brote{position:absolute;bottom:1px;right:5px;font-size:1rem;line-height:1}
+.fichas{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;align-items:center;padding-top:12px;max-width:100%}
+.dado{width:74px;height:74px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:800;color:#fff;margin:12px auto;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.dado.verde{background:var(--verde)}
+.dado.amarillo{background:var(--dorado)}
+.dado.rojo{background:var(--rojo)}
+.dado.rodando{animation:sacudir .12s infinite alternate}
+@keyframes sacudir{from{transform:rotate(-8deg) translateY(0)}to{transform:rotate(8deg) translateY(-4px)}}
+.ruleta{display:flex;gap:6px;justify-content:center;margin:14px 0}
+.ruleta .opcion{flex:1;text-align:center;font-size:1.6rem;padding:10px 0;border-radius:12px;background:#F1EAD8;border:2px solid transparent;transition:all .1s}
+.ruleta .opcion.activa{background:var(--dorado-suave);border-color:var(--dorado);transform:scale(1.12)}
+.opcion-reto{display:block;width:100%;margin:6px 0;text-align:left}
+.reto-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.progreso-rondas{display:flex;gap:6px;margin:10px 0}
+.progreso-rondas .punto{flex:1;height:8px;border-radius:4px;background:#E7DFC9;transition:background .3s}
+.progreso-rondas .punto.hecho{background:var(--verde)}
+.cita-texto{font-size:1.12rem;line-height:1.7;background:#FDFBF5;border-left:4px solid var(--dorado);padding:12px 14px;border-radius:0 12px 12px 0;margin:12px 0;overflow-wrap:anywhere}
+.oculta{color:var(--verde);font-weight:700;letter-spacing:1px;white-space:nowrap}
+.lector{background:var(--dorado-suave);border:1px solid var(--dorado);border-radius:12px;padding:10px 12px;font-weight:600;margin:10px 0;text-align:center}
+.gesto{font-size:1.25rem;text-align:center;background:var(--dorado-suave);border:1px solid var(--dorado);border-radius:14px;padding:18px 14px;margin:12px 0;font-weight:600;overflow-wrap:anywhere}
+.opcion-btn{display:block;width:100%;text-align:left;margin:8px 0;background:#fff;border:2px solid var(--borde);overflow-wrap:anywhere}
+.opcion-btn.correcta{border-color:var(--verde);background:var(--verde-suave)}
+.opcion-btn.incorrecta{border-color:var(--rojo);background:var(--rojo-suave)}
+.feedback{border-radius:12px;padding:12px;margin:10px 0;font-weight:600;overflow-wrap:anywhere}
+.feedback.ok{background:var(--verde-suave);color:var(--verde)}
+.feedback.no{background:var(--rojo-suave);color:var(--rojo)}
+.timer{font-size:3rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0}
+.timer.urgente{color:var(--rojo);animation:latido .5s infinite alternate}
+@keyframes latido{from{transform:scale(1)}to{transform:scale(1.12)}}
+.pares-tablero{display:flex;gap:10px;margin:12px 0;align-items:flex-start}
+.pares-col{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.par-item{background:#fff;border:2px solid var(--borde);border-radius:12px;padding:10px;font-size:.95rem;cursor:pointer;overflow-wrap:anywhere;transition:all .15s;user-select:none}
+.par-item.seleccionado{border-color:var(--dorado);background:var(--dorado-suave)}
+.par-item.emparejado{border-color:var(--verde);background:var(--verde-suave);opacity:.7;cursor:default}
+.par-item.error{border-color:var(--rojo);background:var(--rojo-suave);animation:parpadeo .4s}
+@keyframes parpadeo{0%,100%{opacity:1}50%{opacity:.45}}
+.resultado-grande{font-size:3.4rem;text-align:center;margin:6px 0;line-height:1}
+.jardin-grande svg{display:block;width:100%;height:auto}
+.petalo{position:fixed;top:-40px;pointer-events:none;animation:caer linear forwards;z-index:50}
+@keyframes caer{to{transform:translateY(115vh) rotate(340deg);opacity:.85}}
+.lista-citas .cita-item{background:#FDFBF5;border:1px solid var(--borde);border-radius:12px;padding:12px 14px;margin:10px 0;overflow-wrap:anywhere}
+.cita-item .fuente{color:var(--verde);font-weight:700;font-size:.9rem;margin-top:6px}
+</style>
+</head>
+<body>
+<noscript>
+  <div style="max-width:600px;margin:0 auto;padding:16px;font-family:system-ui,sans-serif;background:#FAF6EE;color:#1F2933">
+    <div style="background:#FFFFFF;border:2px solid #C9962B;border-radius:18px;padding:18px">
+      <h2 style="color:#B4443C;margin-top:0">JavaScript está bloqueado en este visor</h2>
+      <p><strong>El Jardín del Servicio</strong> necesita JavaScript para funcionar. El visor de WhatsApp y la vista previa de Archivos en iPhone <strong>no ejecutan JavaScript</strong>: por eso los botones no responden y no aparecen los campos de nombre.</p>
+      <p><strong>Cómo abrirlo bien en iPhone:</strong></p>
+      <ol style="line-height:1.7">
+        <li>Si usas <strong>Telegram</strong>: envíate el archivo a «Mensajes guardados» y ábrelo allí. El navegador integrado de Telegram sí ejecuta JavaScript.</li>
+        <li>Si no: en WhatsApp toca el archivo → <strong>Compartir</strong> → <strong>Guardar en Archivos</strong>, y ábrelo con una app gratuita con navegador integrado que sí ejecute JavaScript, como <strong>Documents by Readdle</strong> o <strong>HTML Viewer Q</strong>.</li>
+        <li>También funciona abriéndolo en <strong>Safari</strong> si el archivo está en un enlace web (con internet).</li>
+      </ol>
+      <p style="margin-bottom:0">Una vez abierto en un navegador con JavaScript, el juego funciona sin conexión.</p>
+    </div>
+  </div>
+</noscript>
+<main id="app">
+
+<section id="scr-registro" class="screen active">
+  <div class="hero">
+    <div class="flor-hero">🌻</div>
+    <h1>El Jardín del Servicio</h1>
+    <p class="sub">Un juego colaborativo para florecer juntos</p>
+  </div>
+  <div class="card">
+    <h2>¿Quiénes jugarán?</h2>
+    <p class="hint">De 2 a 6 jugadores. Un solo teléfono que pasa de mano en mano. No hay ganadores individuales: el equipo gana cuando todos llegan al jardín.</p>
+    <div id="lista-nombres"></div>
+    <div class="fila-botones">
+      <button id="btn-add" type="button" class="btn sec">+ Añadir</button>
+      <button id="btn-remove" type="button" class="btn sec peligro">− Quitar</button>
+    </div>
+    <button id="btn-start" type="button" class="btn primary big">Comenzar la partida</button>
+    <p id="msg-registro" class="msg-error" role="alert"></p>
+  </div>
+  <div class="card">
+    <h2>¿Cómo se juega?</h2>
+    <ul class="reglas">
+      <li>En su turno, cada jugador lanza el dado, avanza su ficha y <strong>todo el equipo</strong> realiza un reto sobre una cita.</li>
+      <li>El resultado del reto define el próximo dado: 🟢 verde (1–5) y eligen el reto; 🟡 amarillo (1–3) o 🔴 rojo (1–2) con reto sorteado al azar.</li>
+      <li>Nadie avanza en solitario: si una ficha se adelanta demasiado, espera al equipo en su casilla.</li>
+      <li>Las casillas se pintan con el logro del equipo y el jardín florece cuando todos llegan a la casilla 15.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="scr-juego" class="screen">
+  <header id="turn-banner" class="turn-banner"></header>
+  <div id="jardin-mini" aria-hidden="true"></div>
+  <div id="tablero" aria-label="Tablero de 15 casillas"></div>
+  <div id="panel" class="card"></div>
+</section>
+
+<section id="scr-reto" class="screen">
+  <div id="reto-contenido"></div>
+</section>
+
+<section id="scr-final" class="screen">
+  <div id="final-contenido"></div>
+</section>
+
+</main>
+<script>
+"use strict";
+const CITAS = [
+ {
+  "texto": "¡Oh Señor! Haz radiante a este joven y confiere Tu dádiva a esta pobre criatura. Concédele conocimiento, acrecienta su fuerza en cada amanecer y guárdalo al amparo de Tu protección para que sea librado del error, se dedique al servicio de Tu Causa, guíe a los descarriados, conduzca a los desventurados, libere a los cautivos y despierte a los desatentos, a fin de que todos sean bendecidos con Tu recuerdo y alabanza. Tú eres el Fuerte y el Poderoso.",
+  "fuente": "‘Abdu’l-Bahá",
+  "mimica": [
+   "Encender una lámpara en una habitación a oscuras",
+   "Señalar el camino a un viajero perdido",
+   "Desatar con las manos los nudos de una cinta"
+  ],
+  "vf": [
+   {
+    "afirmacion": "La oración pide que el joven se aleje del servicio de la Causa de Dios.",
+    "respuesta": false,
+    "aclaracion": "La cita dice lo contrario: ’se dedique al servicio de Tu Causa’."
+   },
+   {
+    "afirmacion": "La oración pide que la fuerza del joven aumente en cada amanecer.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: ’acrecienta su fuerza en cada amanecer’."
+   },
+   {
+    "afirmacion": "La oración pide que el joven sea librado del error.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: ’guárdalo al amparo de Tu protección para que sea librado del error’."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Qué don le concede la oración a Dios para el joven, además de la protección?",
+    "opciones": [
+     "conocimiento",
+     "riquezas",
+     "fama"
+    ],
+    "correcta": 0,
+    "aclaracion": "La cita dice: ’Concédele conocimiento’."
+   },
+   {
+    "pregunta": "¿A qué debe dedicarse el joven según la oración?",
+    "opciones": [
+     "a estudiar solo por su propio beneficio",
+     "al servicio de la Causa de Dios",
+     "a viajar por el mundo"
+    ],
+    "correcta": 1,
+    "aclaracion": "La cita dice: ’se dedique al servicio de Tu Causa’."
+   },
+   {
+    "pregunta": "¿Qué debe hacer el joven con las personas descarriadas y desventuradas?",
+    "opciones": [
+     "alejarse de ellas",
+     "dejarlas en paz",
+     "guiarlas y conducirlas"
+    ],
+    "correcta": 2,
+    "aclaracion": "La cita dice: ’guíe a los descarriados, conduzca a los desventurados’."
+   }
+  ],
+  "pares": [
+   [
+    "la fuerza",
+    "acrecientada en cada amanecer"
+   ],
+   [
+    "los descarriados",
+    "a quienes el joven debe guiar"
+   ],
+   [
+    "los cautivos",
+    "a quienes el joven debe liberar"
+   ],
+   [
+    "los desatentos",
+    "a quienes el joven debe despertar"
+   ]
+  ]
+ },
+ {
+  "texto": "La resistencia de los jóvenes en condiciones arduas, su vitalidad y vigor, y su capacidad para adaptarse a las condiciones del lugar, de enfrentar nuevos desafíos y de comunicar su ardor y entusiasmo a aquellos a quienes visitan, unido a las normas de conducta que mantiene la juventud bahá’í, hacen de ellos poderosos instrumentos para llevar a cabo los proyectos contemplados. En efecto, mediante estas cualidades distintivas ellos pueden llegar a ser la punta de lanza de cualquier empresa y la fuerza motriz de cualquier tarea en que participen, ya sea a nivel local o nacional.",
+  "fuente": "Casa Universal de Justicia",
+  "mimica": [
+   "Levantar una caja pesada con esfuerzo",
+   "Animar a un compañero con una palmada en la espalda",
+   "Hacer equipo con un jugador nuevo"
+  ],
+  "vf": [
+   {
+    "afirmacion": "La cita menciona que el impacto de los jóvenes puede ser a nivel local o nacional.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: ’ya sea a nivel local o nacional’."
+   },
+   {
+    "afirmacion": "La cita dice que los jóvenes pueden llegar a ser la punta de lanza de cualquier empresa.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: ’ellos pueden llegar a ser la punta de lanza de cualquier empresa’."
+   },
+   {
+    "afirmacion": "La cita dice que la juventud bahá’í no mantiene normas de conducta.",
+    "respuesta": false,
+    "aclaracion": "La cita dice lo contrario: ’unido a las normas de conducta que mantiene la juventud bahá’í’."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Qué cualidad de los jóvenes menciona la cita junto a su vitalidad y vigor?",
+    "opciones": [
+     "la resistencia en condiciones arduas",
+     "la riqueza de su familia",
+     "la experiencia profesional"
+    ],
+    "correcta": 0,
+    "aclaracion": "La cita comienza: ’La resistencia de los jóvenes en condiciones arduas, su vitalidad y vigor...’."
+   },
+   {
+    "pregunta": "¿A qué pueden llegar a ser los jóvenes según la cita?",
+    "opciones": [
+     "a una carga para la sociedad",
+     "a un obstáculo para los proyectos",
+     "a la punta de lanza de cualquier empresa"
+    ],
+    "correcta": 2,
+    "aclaracion": "La cita dice: ’pueden llegar a ser la punta de lanza de cualquier empresa’."
+   },
+   {
+    "pregunta": "¿Qué transmiten los jóvenes a aquellos a quienes visitan?",
+    "opciones": [
+     "sus quejas",
+     "su ardor y entusiasmo",
+     "sus dudas"
+    ],
+    "correcta": 1,
+    "aclaracion": "La cita dice: ’comunicar su ardor y entusiasmo a aquellos a quienes visitan’."
+   }
+  ],
+  "pares": [
+   [
+    "la punta de lanza",
+    "lo que los jóvenes pueden ser de cualquier empresa"
+   ],
+   [
+    "la fuerza motriz",
+    "lo que los jóvenes son de cualquier tarea"
+   ],
+   [
+    "las normas de conducta",
+    "lo que mantiene la juventud bahá’í"
+   ],
+   [
+    "nivel local o nacional",
+    "el alcance del impacto de los jóvenes"
+   ]
+  ]
+ },
+ {
+  "texto": "Vosotros que sois adolescentes o jóvenes debéis tomar en cuenta que mañana una gran porción de la carga de la Causa descansará sobre vuestros hombros; tendréis que ser los administradores y maestros y eruditos de la Fe. Ahora es el tiempo para prepararos para vuestros futuros deberes.",
+  "fuente": "En nombre de Shoghi Effendi",
+  "mimica": [
+   "Cargar una mochila pesada sobre la espalda",
+   "Ojear las páginas de un libro",
+   "Preparar la maleta para un viaje"
+  ],
+  "vf": [
+   {
+    "afirmacion": "La cita dice que mañana una gran porción de la carga de la Causa descansará sobre los hombros de los jóvenes.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: ’mañana una gran porción de la carga de la Causa descansará sobre vuestros hombros’."
+   },
+   {
+    "afirmacion": "La cita dice que los jóvenes no tendrán responsabilidades en el futuro.",
+    "respuesta": false,
+    "aclaracion": "La cita dice lo contrario: ’tendréis que ser los administradores y maestros y eruditos de la Fe’."
+   },
+   {
+    "afirmacion": "La cita indica que ahora es el tiempo de prepararse para los deberes futuros.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: ’Ahora es el tiempo para prepararos para vuestros futuros deberes’."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Sobre quiénes descansará mañana una gran porción de la carga de la Causa?",
+    "opciones": [
+     "sobre los hombros de los jóvenes",
+     "sobre los hombros de los ancianos",
+     "sobre los hombros de los padres"
+    ],
+    "correcta": 0,
+    "aclaracion": "La cita dice: ’descansará sobre vuestros hombros’, dirigiéndose a adolescentes o jóvenes."
+   },
+   {
+    "pregunta": "¿Qué serán los jóvenes en el futuro según la cita?",
+    "opciones": [
+     "maestros de música",
+     "administradores, maestros y eruditos de la Fe",
+     "deportistas profesionales"
+    ],
+    "correcta": 1,
+    "aclaracion": "La cita dice: ’tendréis que ser los administradores y maestros y eruditos de la Fe’."
+   },
+   {
+    "pregunta": "¿Cuándo dice la cita que es el tiempo de prepararse?",
+    "opciones": [
+     "más adelante, cuando sea necesario",
+     "nunca",
+     "ahora"
+    ],
+    "correcta": 2,
+    "aclaracion": "La cita dice: ’Ahora es el tiempo para prepararos para vuestros futuros deberes’."
+   }
+  ],
+  "pares": [
+   [
+    "mañana",
+    "cuando la carga de la Causa descansará sobre vuestros hombros"
+   ],
+   [
+    "ahora",
+    "el tiempo para prepararos"
+   ],
+   [
+    "los futuros deberes",
+    "a lo que os debéis preparar"
+   ],
+   [
+    "la Causa",
+    "de la que es la carga que descansará sobre vuestros hombros"
+   ]
+  ]
+ },
+ {
+  "texto": "Aunque abraza con igual estima a gente de todas las edades, esta Causa tiene un mensaje y una misión especial para la juventud de su generación. Constituye para ellos el pasaporte al futuro, la esperanza, la garantía de un mejor porvenir. Por ello, el Guardián se siente especialmente feliz de que los jóvenes bahá’ís sean activos en el trabajo de pioneros.",
+  "fuente": "En nombre de Shoghi Effendi",
+  "mimica": [
+   "Cruzar una puerta con un gesto de pase",
+   "Encender una luz de esperanza",
+   "Cargarse la mochila de un pionero"
+  ],
+  "vf": [
+   {
+    "afirmacion": "La cita dice que la Causa tiene un mensaje y una misión especial para las personas de edad avanzada.",
+    "respuesta": false,
+    "aclaracion": "La cita dice lo contrario: ’tiene un mensaje y una misión especial para la juventud de su generación’."
+   },
+   {
+    "afirmacion": "La cita dice que el Guardián se siente feliz de que los jóvenes bahá’ís sean activos en el trabajo de pioneros.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: ’el Guardián se siente especialmente feliz de que los jóvenes bahá’ís sean activos en el trabajo de pioneros’."
+   },
+   {
+    "afirmacion": "La cita dice que la Causa abraza con igual estima a gente de todas las edades.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: ’abraza con igual estima a gente de todas las edades’."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Para quién tiene la Causa un mensaje y una misión especial?",
+    "opciones": [
+     "para las personas de todas las edades por igual",
+     "para la juventud de su generación",
+     "para los líderes religiosos"
+    ],
+    "correcta": 1,
+    "aclaracion": "La cita dice: ’esta Causa tiene un mensaje y una misión especial para la juventud de su generación’."
+   },
+   {
+    "pregunta": "¿Qué constituye la Causa para la juventud según la cita?",
+    "opciones": [
+     "el pasaporte al futuro",
+     "una carga pesada",
+     "un obstáculo en el camino"
+    ],
+    "correcta": 0,
+    "aclaracion": "La cita dice: ’Constituye para ellos el pasaporte al futuro’."
+   },
+   {
+    "pregunta": "¿En qué trabajo se siente feliz el Guardián de que los jóvenes sean activos?",
+    "opciones": [
+     "en tareas domésticas",
+     "en el estudio solamente",
+     "en el trabajo de pioneros"
+    ],
+    "correcta": 2,
+    "aclaracion": "La cita dice: ’los jóvenes bahá’ís sean activos en el trabajo de pioneros’."
+   }
+  ],
+  "pares": [
+   [
+    "la juventud de su generación",
+    "tiene un mensaje y una misión especial de la Causa"
+   ],
+   [
+    "el pasaporte",
+    "al futuro"
+   ],
+   [
+    "la garantía",
+    "de un mejor porvenir"
+   ],
+   [
+    "el trabajo de pioneros",
+    "en el que el Guardián desea que los jóvenes sean activos"
+   ]
+  ]
+ },
+ {
+  "texto": "Bienaventurado es aquel que en la flor de su juventud y en lo mejor de su vida se ha de levantar para servir a la Causa del Señor del principio y del fin, adornando su corazón con Su amor. La manifestación de semejante gracia es mayor que la creación de los cielos y de la tierra. Bienaventurados son los constantes, y dichosos aquellos que son firmes.",
+  "fuente": "Bahá’u’lláh",
+  "mimica": [
+   "Llevarse la mano al pecho",
+   "Permanecer de pie, firme como una roca",
+   "Ayudar a alguien a levantarse"
+  ],
+  "vf": [
+   {
+    "afirmacion": "La cita dice que bienaventurados son los constantes.",
+    "respuesta": true,
+    "aclaracion": "La cita dice textualmente: ’Bienaventurados son los constantes’."
+   },
+   {
+    "afirmacion": "La cita dice que bienaventurado es quien se levanta para servir a la Causa en la flor de su juventud.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: ’en la flor de su juventud y en lo mejor de su vida se ha de levantar para servir a la Causa’."
+   },
+   {
+    "afirmacion": "La cita dice que la manifestación de esa gracia es menor que la creación de los cielos y de la tierra.",
+    "respuesta": false,
+    "aclaracion": "La cita dice lo contrario: ’es mayor que la creación de los cielos y de la tierra’."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Cuándo se debe levantar uno para servir a la Causa según la cita?",
+    "opciones": [
+     "en la vejez",
+     "en la flor de su juventud",
+     "cuando ya no queden fuerzas"
+    ],
+    "correcta": 1,
+    "aclaracion": "La cita dice: ’en la flor de su juventud y en lo mejor de su vida se ha de levantar para servir’."
+   },
+   {
+    "pregunta": "¿Cómo es la manifestación de esa gracia comparado con la creación de los cielos y de la tierra?",
+    "opciones": [
+     "menor",
+     "igual",
+     "mayor"
+    ],
+    "correcta": 2,
+    "aclaracion": "La cita dice: ’es mayor que la creación de los cielos y de la tierra’."
+   },
+   {
+    "pregunta": "¿A quiénes llama bienaventurados la cita al final?",
+    "opciones": [
+     "a los constantes",
+     "a los ricos",
+     "a los poderosos"
+    ],
+    "correcta": 0,
+    "aclaracion": "La cita dice: ’Bienaventurados son los constantes, y dichosos aquellos que son firmes’."
+   }
+  ],
+  "pares": [
+   [
+    "la flor de su juventud",
+    "el momento en que uno se levanta para servir"
+   ],
+   [
+    "el corazón",
+    "se adorna con Su amor"
+   ],
+   [
+    "los constantes",
+    "son bienaventurados"
+   ],
+   [
+    "los firmes",
+    "son dichosos"
+   ]
+  ]
+ },
+ {
+  "texto": "La clave del éxito en este esfuerzo consiste en, primero, profundizar su comprensión de las Enseñanzas de la Causa de modo que puedan aplicarlas a los problemas de las personas y de la sociedad, y explicarlas a sus iguales de forma tal que ellos las entiendan y reciban bien; segundo, tratar de modelar su carácter según las elevadas normas de honestidad, confiabilidad, coraje, lealtad, paciencia, pureza y espiritualidad enunciadas en las Enseñanzas; y, sobre todo, vivir siempre conscientes de la presencia y poder del todo conquistador, de Bahá’u’lláh, lo cual les permitirá vencer toda tentación y superar todo obstáculo.",
+  "fuente": "Casa Universal de Justicia",
+  "mimica": [
+   "Estudiar un libro abierto",
+   "Dar la mano con firmeza y confianza",
+   "Levantar la mano en señal de alto"
+  ],
+  "vf": [
+   {
+    "afirmacion": "La cita dice que primero hay que profundizar la comprensión de las Enseñanzas de la Causa.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: ’primero, profundizar su comprensión de las Enseñanzas de la Causa’."
+   },
+   {
+    "afirmacion": "La cita dice que lo más importante es explicar las Enseñanzas a los iguales.",
+    "respuesta": false,
+    "aclaracion": "La cita dice lo contrario: ’y, sobre todo, vivir siempre conscientes de la presencia y poder del todo conquistador, de Bahá’u’lláh’."
+   },
+   {
+    "afirmacion": "La cita menciona la honestidad entre las normas según las cuales se debe modelar el carácter.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: ’las elevadas normas de honestidad, confiabilidad, coraje, lealtad, paciencia, pureza y espiritualidad’."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Cuál es la primera clave del éxito según la cita?",
+    "opciones": [
+     "profundizar la comprensión de las Enseñanzas",
+     "viajar como pionero",
+     "acumular riquezas"
+    ],
+    "correcta": 0,
+    "aclaracion": "La cita dice: ’primero, profundizar su comprensión de las Enseñanzas de la Causa’."
+   },
+   {
+    "pregunta": "¿Según qué normas se debe modelar el carácter?",
+    "opciones": [
+     "las normas de la puntualidad",
+     "las normas de honestidad, confiabilidad y espiritualidad enunciadas en las Enseñanzas",
+     "las normas del juego"
+    ],
+    "correcta": 1,
+    "aclaracion": "La cita dice: ’modelar su carácter según las elevadas normas de honestidad, confiabilidad, coraje, lealtad, paciencia, pureza y espiritualidad enunciadas en las Enseñanzas’."
+   },
+   {
+    "pregunta": "¿De quién debemos estar siempre conscientes, sobre todo, según la cita?",
+    "opciones": [
+     "de la propia imagen",
+     "de las riquezas",
+     "de la presencia y poder de Bahá’u’lláh"
+    ],
+    "correcta": 2,
+    "aclaracion": "La cita dice: ’vivir siempre conscientes de la presencia y poder del todo conquistador, de Bahá’u’lláh’."
+   }
+  ],
+  "pares": [
+   [
+    "la comprensión de las Enseñanzas",
+    "lo que primero hay que profundizar"
+   ],
+   [
+    "las normas de honestidad y confiabilidad",
+    "según las cuales se modela el carácter"
+   ],
+   [
+    "la presencia y poder de Bahá’u’lláh",
+    "de lo que debemos estar siempre conscientes"
+   ],
+   [
+    "toda tentación",
+    "lo que se puede vencer viviendo esa conciencia"
+   ]
+  ]
+ },
+ {
+  "texto": "Un aspecto notable de este período del Plan de Siete Años ha sido la fenomenal proclamación dispensada a la Fe a raíz de las constantes persecuciones en Irán; ha surgido un nuevo interés por sus Enseñanzas en una escala más amplia. Simultáneamente, más y más personas de todos los estratos sociales buscan desesperadamente su verdadera identidad, que es, aunque ellos no deseen admitirlo con toda franqueza, el significado espiritual de sus vidas; entre estos buscadores se destacan los jóvenes. Este conocimiento no sólo abre caminos fructíferos para la iniciativa bahá’í, sino que indica a los bahá’ís jóvenes la especial responsabilidad de enseñar la Causa y vivir la vida de manera que exprese vívidamente las virtudes que satisfagan el anhelo espiritual de sus iguales.",
+  "fuente": "Casa Universal de Justicia",
+  "mimica": [
+   "Compartir la merienda con un joven que llega solo",
+   "Ayudar a un amigo a cargar sus mochilas",
+   "Sonreír y ofrecer la mano a alguien que busca compañía"
+  ],
+  "vf": [
+   {
+    "afirmacion": "Según la cita, el interés por las Enseñanzas disminuyó a raíz de las persecuciones en Irán.",
+    "respuesta": false,
+    "aclaracion": "La cita dice que «ha surgido un nuevo interés por sus Enseñanzas en una escala más amplia»."
+   },
+   {
+    "afirmacion": "La cita atribuye a los bahá’ís jóvenes la especial responsabilidad de enseñar la Causa.",
+    "respuesta": true,
+    "aclaracion": "La cita habla de «la especial responsabilidad de enseñar la Causa»."
+   },
+   {
+    "afirmacion": "La cita dice que los jóvenes se destacan entre quienes buscan su verdadera identidad.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: «entre estos buscadores se destacan los jóvenes»."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Qué ha surgido a raíz de las constantes persecuciones en Irán, según la cita?",
+    "opciones": [
+     "Un nuevo interés por las Enseñanzas de la Fe",
+     "La desaparición de los bahá’ís",
+     "El fin del Plan de Siete Años"
+    ],
+    "correcta": 0,
+    "aclaracion": "La cita dice que «ha surgido un nuevo interés por sus Enseñanzas en una escala más amplia»."
+   },
+   {
+    "pregunta": "¿Quiénes se destacan entre los buscadores de su verdadera identidad?",
+    "opciones": [
+     "Los ancianos de la comunidad",
+     "Los jóvenes",
+     "Los maestros viajeros"
+    ],
+    "correcta": 1,
+    "aclaracion": "La cita dice: «entre estos buscadores se destacan los jóvenes»."
+   },
+   {
+    "pregunta": "¿Qué responsabilidad especial tienen los bahá’ís jóvenes, según la cita?",
+    "opciones": [
+     "Ignorar a los buscadores",
+     "Esperar a ser mayores",
+     "Enseñar la Causa y vivir expresando las virtudes divinas"
+    ],
+    "correcta": 2,
+    "aclaracion": "La cita habla de «la especial responsabilidad de enseñar la Causa y vivir la vida de manera que exprese vívidamente las virtudes»."
+   }
+  ],
+  "pares": [
+   [
+    "persecuciones en Irán",
+    "proclamación fenomenal de la Fe"
+   ],
+   [
+    "buscadores de su identidad",
+    "significado espiritual de sus vidas"
+   ],
+   [
+    "jóvenes bahá’ís",
+    "especial responsabilidad de enseñar la Causa"
+   ],
+   [
+    "iniciativa bahá’í",
+    "caminos fructíferos"
+   ]
+  ]
+ },
+ {
+  "texto": "Aunque las realidades de ustedes están determinadas por una amplia diversidad de circunstancias, no obstante el deseo de producir un cambio constructivo y la capacidad para servir de manera significativa, características ambas de la etapa de la vida que atraviesan, no se limitan a una raza o nacionalidad, ni dependen de los recursos materiales. Este período radiante de juventud que comparten es una experiencia común a todos ustedes—pero es breve, y está sacudido por muchas fuerzas sociales.",
+  "fuente": "Casa Universal de Justicia",
+  "mimica": [
+   "Compartir la merienda con un amigo de otro país",
+   "Ayudar a levantar a un amigo caído",
+   "Regar una planta joven que acaba de brotar"
+  ],
+  "vf": [
+   {
+    "afirmacion": "La cita describe el deseo de cambio constructivo como característica de esta etapa de la vida.",
+    "respuesta": true,
+    "aclaracion": "La cita habla del «deseo de producir un cambio constructivo... características ambas de la etapa de la vida que atraviesan»."
+   },
+   {
+    "afirmacion": "La cita señala que este período radiante de juventud es breve.",
+    "respuesta": true,
+    "aclaracion": "La cita dice que «este período radiante de juventud... es breve»."
+   },
+   {
+    "afirmacion": "Según la cita, el deseo de servir se limita a una raza o nacionalidad.",
+    "respuesta": false,
+    "aclaracion": "La cita dice que el deseo y la capacidad «no se limitan a una raza o nacionalidad»."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Qué características menciona la cita como propias de la etapa de la vida que atraviesan los jóvenes?",
+    "opciones": [
+     "La riqueza material y la fama",
+     "El deseo de cambio constructivo y la capacidad de servir significativamente",
+     "La edad avanzada"
+    ],
+    "correcta": 1,
+    "aclaracion": "La cita habla del «deseo de producir un cambio constructivo y la capacidad para servir de manera significativa» como características de esta etapa."
+   },
+   {
+    "pregunta": "¿Qué dice la cita sobre la duración de este período radiante de juventud?",
+    "opciones": [
+     "Dura para siempre",
+     "Depende del país",
+     "Es breve"
+    ],
+    "correcta": 2,
+    "aclaracion": "La cita dice que «este período radiante de juventud... es breve»."
+   },
+   {
+    "pregunta": "¿Depende la capacidad de servir significativa de los recursos materiales, según la cita?",
+    "opciones": [
+     "No, no depende de ellos",
+     "Sí, completamente",
+     "Solo en algunos lugares"
+    ],
+    "correcta": 0,
+    "aclaracion": "La cita dice que no «dependen de los recursos materiales»."
+   }
+  ],
+  "pares": [
+   [
+    "deseo de cambio constructivo",
+    "característica de esta etapa de la vida"
+   ],
+   [
+    "raza o nacionalidad",
+    "no limita el deseo de servir"
+   ],
+   [
+    "recursos materiales",
+    "no determinan la capacidad de servir"
+   ],
+   [
+    "fuerzas sociales",
+    "sacuden este período breve"
+   ]
+  ]
+ },
+ {
+  "texto": "Shoghi Effendi era estudiante en Oxford cuando fue llamado al trono de su Guardianía, y muchos de los Caballeros de Bahá’u’lláh, quienes ganaron fama imperecedera durante la Cruzada de Diez Años, eran jóvenes. Por lo tanto, nunca se piense que los jóvenes deben esperar sus años de madurez antes de que puedan prestar inestimables servicios a la Causa de Dios.",
+  "fuente": "Casa Universal de Justicia",
+  "mimica": [
+   "Leer un libro como estudiante",
+   "Ponerse una corona imaginaria",
+   "Cargar una caja pesada junto a un amigo"
+  ],
+  "vf": [
+   {
+    "afirmacion": "Shoghi Effendi era estudiante en Oxford cuando fue llamado a la Guardianía.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: «Shoghi Effendi era estudiante en Oxford cuando fue llamado al trono de su Guardianía»."
+   },
+   {
+    "afirmacion": "La cita afirma que los Caballeros de Bahá’u’lláh de la Cruzada de Diez Años eran personas de edad avanzada.",
+    "respuesta": false,
+    "aclaracion": "La cita dice que «eran jóvenes»."
+   },
+   {
+    "afirmacion": "Según la cita, los jóvenes no deben esperar a su madurez para servir a la Causa de Dios.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: «nunca se piense que los jóvenes deben esperar sus años de madurez antes de que puedan prestar inestimables servicios»."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Qué le ocurrió a Shoghi Effendi mientras era estudiante en Oxford?",
+    "opciones": [
+     "Que lo nombraran maestro viajero",
+     "Que lo eligieran Caballero de Bahá’u’lláh",
+     "Que fuera llamado al trono de su Guardianía"
+    ],
+    "correcta": 2,
+    "aclaracion": "La cita dice que «fue llamado al trono de su Guardianía»."
+   },
+   {
+    "pregunta": "¿Cómo eran muchos de los Caballeros de Bahá’u’lláh de la Cruzada de Diez Años?",
+    "opciones": [
+     "Jóvenes",
+     "De edad avanzada",
+     "Maestros de Oxford"
+    ],
+    "correcta": 0,
+    "aclaracion": "La cita dice que «eran jóvenes»."
+   },
+   {
+    "pregunta": "¿Qué aconseja la cita a los jóvenes sobre el servicio a la Causa de Dios?",
+    "opciones": [
+     "Esperar sus años de madurez",
+     "No esperar a la madurez para prestar servicios",
+     "Servir solo con recursos materiales"
+    ],
+    "correcta": 1,
+    "aclaracion": "La cita dice: «nunca se piense que los jóvenes deben esperar sus años de madurez antes de que puedan prestar inestimables servicios»."
+   }
+  ],
+  "pares": [
+   [
+    "estudiante en Oxford",
+    "Shoghi Effendi"
+   ],
+   [
+    "Cruzada de Diez Años",
+    "fama imperecedera"
+   ],
+   [
+    "jóvenes",
+    "pueden servir sin esperar la madurez"
+   ],
+   [
+    "Guardianía",
+    "trono"
+   ]
+  ]
+ },
+ {
+  "texto": "Las actuales necesidades de una Fe cuyas responsabilidades aumentan rápidamente a medida que emerge de la oscuridad imponen a los jóvenes el deber ineludible de asegurar que su vida refleje en un grado notorio el poder transformador de la nueva Revelación que han abrazado. De otro modo, ¿por qué ejemplo han de juzgarse las afirmaciones de Bahá’u’lláh? ¿Cómo ha de ser reconocido Su curativo mensaje por una humanidad escéptica si no produce ningún efecto notable en los jóvenes que son considerados entre los elementos más enérgicos, moldeables y promisorios de cualquier sociedad?",
+  "fuente": "Casa Universal de Justicia",
+  "mimica": [
+   "Modelar una figura con arcilla blanda",
+   "Hacer ejercicio mostrando energía",
+   "Tender la mano a un amigo que duda"
+  ],
+  "vf": [
+   {
+    "afirmacion": "La cita describe a los jóvenes como elementos enérgicos, moldeables y promisorios de la sociedad.",
+    "respuesta": true,
+    "aclaracion": "La cita los llama «los elementos más enérgicos, moldeables y promisorios de cualquier sociedad»."
+   },
+   {
+    "afirmacion": "Según la cita, las responsabilidades de la Fe aumentan rápidamente a medida que emerge.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: «una Fe cuyas responsabilidades aumentan rápidamente a medida que emerge de la oscuridad»."
+   },
+   {
+    "afirmacion": "La cita afirma que la vida de los jóvenes no necesita reflejar el poder de la nueva Revelación.",
+    "respuesta": false,
+    "aclaracion": "La cita impone «el deber ineludible de asegurar que su vida refleje en un grado notorio el poder transformador de la nueva Revelación»."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Qué deber ineludible imponen las necesidades de la Fe a los jóvenes, según la cita?",
+    "opciones": [
+     "Abandonar sus estudios",
+     "Que su vida refleje el poder transformador de la nueva Revelación",
+     "Esperar a ser mayores"
+    ],
+    "correcta": 1,
+    "aclaracion": "La cita habla del «deber ineludible de asegurar que su vida refleje en un grado notorio el poder transformador de la nueva Revelación»."
+   },
+   {
+    "pregunta": "¿Cómo describe la cita a los jóvenes dentro de cualquier sociedad?",
+    "opciones": [
+     "Como elementos perezosos y cerrados",
+     "Como los menos importantes",
+     "Como los más enérgicos, moldeables y promisorios"
+    ],
+    "correcta": 2,
+    "aclaracion": "La cita los describe como «los elementos más enérgicos, moldeables y promisorios de cualquier sociedad»."
+   },
+   {
+    "pregunta": "¿Por qué ejemplo han de juzgarse las afirmaciones de Bahá’u’lláh, según la cita?",
+    "opciones": [
+     "Por el ejemplo de la vida de los jóvenes",
+     "Por la riqueza de sus seguidores",
+     "Por la edad de la humanidad"
+    ],
+    "correcta": 0,
+    "aclaracion": "La cita pregunta «¿por qué ejemplo han de juzgarse las afirmaciones de Bahá’u’lláh?» en referencia al ejemplo de la vida de los jóvenes."
+   }
+  ],
+  "pares": [
+   [
+    "nueva Revelación",
+    "poder transformador"
+   ],
+   [
+    "jóvenes",
+    "elementos enérgicos y moldeables"
+   ],
+   [
+    "mensaje curativo",
+    "humanidad escéptica"
+   ],
+   [
+    "responsabilidades de la Fe",
+    "aumentan rápidamente"
+   ]
+  ]
+ },
+ {
+  "texto": "En relación a estas aspiraciones está la necesidad de efectuar una gran movilización de actividades de enseñanza que reflejen regularidad en las pautas del servicio que presten los jóvenes bahá’ís. El impulso natural de los jóvenes de ir de lugar en lugar, junto con su abundante entusiasmo, indica que Uds. pueden ocuparse más deliberadamente y en mayor número en estas actividades como maestros viajeros.",
+  "fuente": "Casa Universal de Justicia",
+  "mimica": [
+   "Cargarse la mochila y caminar hacia otro lugar",
+   "Repetir un mismo juego cada día con constancia",
+   "Aplaudir con entusiasmo junto a un grupo"
+  ],
+  "vf": [
+   {
+    "afirmacion": "La cita describe el entusiasmo de los jóvenes como abundante.",
+    "respuesta": true,
+    "aclaracion": "La cita habla de «su abundante entusiasmo»."
+   },
+   {
+    "afirmacion": "La cita habla de la necesidad de una gran movilización de actividades de enseñanza.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: «la necesidad de efectuar una gran movilización de actividades de enseñanza»."
+   },
+   {
+    "afirmacion": "Según la cita, los jóvenes bahá’ís deben quedarse siempre en un solo lugar.",
+    "respuesta": false,
+    "aclaracion": "La cita habla del «impulso natural de los jóvenes de ir de lugar en lugar» y de participar «como maestros viajeros»."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Qué indica el impulso natural de los jóvenes de ir de lugar en lugar, junto con su abundante entusiasmo?",
+    "opciones": [
+     "Que deben permanecer siempre en un solo lugar",
+     "Que pueden ocuparse más deliberadamente en actividades como maestros viajeros",
+     "Que pierden su entusiasmo"
+    ],
+    "correcta": 1,
+    "aclaracion": "La cita dice que «indica que Uds. pueden ocuparse más deliberadamente y en mayor número en estas actividades como maestros viajeros»."
+   },
+   {
+    "pregunta": "¿Qué debe reflejar la gran movilización de actividades de enseñanza, según la cita?",
+    "opciones": [
+     "Regularidad en las pautas del servicio de los jóvenes bahá’ís",
+     "La riqueza de los maestros",
+     "La velocidad de los viajes"
+    ],
+    "correcta": 0,
+    "aclaracion": "La cita habla de actividades «que reflejen regularidad en las pautas del servicio que presten los jóvenes bahá’ís»."
+   },
+   {
+    "pregunta": "¿Cómo califica la cita el entusiasmo de los jóvenes?",
+    "opciones": [
+     "Escaso",
+     "Inexistente",
+     "Abundante"
+    ],
+    "correcta": 2,
+    "aclaracion": "La cita habla de «su abundante entusiasmo»."
+   }
+  ],
+  "pares": [
+   [
+    "ir de lugar en lugar",
+    "impulso natural de los jóvenes"
+   ],
+   [
+    "maestros viajeros",
+    "actividades de enseñanza"
+   ],
+   [
+    "entusiasmo de los jóvenes",
+    "abundante"
+   ],
+   [
+    "pautas del servicio",
+    "regularidad"
+   ]
+  ]
+ },
+ {
+  "texto": "Por lo tanto, ahora es el tiempo para que os despojéis del manto del apego a este reino de lo fenomenal, os desprendáis por completo de este mundo físico, os convirtáis en ángeles del cielo, y viajéis y enseñéis por todas estas regiones. Declaro por Aquel, fuera de Quién no hay nadie, que cada uno de vosotros llegará a ser el Isráfel de la Vida soplando el aliento de vida en las almas de otros.",
+  "fuente": "‘Abdu’l-Bahá",
+  "mimica": [
+   "Quitarse un manto imaginario",
+   "Extender los brazos como alas de ángel",
+   "Soplar burbujas de jabón"
+  ],
+  "vf": [
+   {
+    "afirmacion": "La cita declara que cada uno llegará a ser el Isráfel de la Vida.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: «cada uno de vosotros llegará a ser el Isráfel de la Vida»."
+   },
+   {
+    "afirmacion": "La cita invita a aferrarse al apego a este mundo fenomenal.",
+    "respuesta": false,
+    "aclaracion": "La cita ordena: «os despojéis del manto del apego a este reino de lo fenomenal»."
+   },
+   {
+    "afirmacion": "Según la cita, el aliento de vida se sopla en las almas de otros.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: «soplando el aliento de vida en las almas de otros»."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿De qué debe despojarse uno, según la cita?",
+    "opciones": [
+     "Del manto del apego a este reino de lo fenomenal",
+     "De la ropa de cada día",
+     "De sus amistades"
+    ],
+    "correcta": 0,
+    "aclaracion": "La cita dice: «os despojéis del manto del apego a este reino de lo fenomenal»."
+   },
+   {
+    "pregunta": "¿Qué será cada uno de ustedes, según la declaración de la cita?",
+    "opciones": [
+     "Un gobernante del mundo",
+     "El Isráfel de la Vida",
+     "Un mercader de estas regiones"
+    ],
+    "correcta": 1,
+    "aclaracion": "La cita declara que «cada uno de vosotros llegará a ser el Isráfel de la Vida»."
+   },
+   {
+    "pregunta": "¿En qué sopla el Isráfel de la Vida el aliento de vida, según la cita?",
+    "opciones": [
+     "En los libros cerrados",
+     "En las piedras del camino",
+     "En las almas de otros"
+    ],
+    "correcta": 2,
+    "aclaracion": "La cita dice que sopla «el aliento de vida en las almas de otros»."
+   }
+  ],
+  "pares": [
+   [
+    "manto del apego",
+    "despojarse por completo"
+   ],
+   [
+    "ángeles del cielo",
+    "convertirse en ellos"
+   ],
+   [
+    "Isráfel de la Vida",
+    "soplar aliento en otras almas"
+   ],
+   [
+    "viajar y enseñar",
+    "por todas estas regiones"
+   ]
+  ]
+ },
+ {
+  "texto": "Quienquiera se levante a enseñar Nuestra Causa debe necesariamente desprenderse de todas las cosas terrenales, y debe considerar, en todo momento, el triunfo de Nuestra Fe como su objeto supremo. Esto, ciertamente, ha sido decretado en la Tabla guardada. Y cuando determine dejar su hogar, por amor a la Causa de su Señor, que ponga toda su confianza en Dios, como la mejor provisión para su viaje, y que se atavíe con el manto de la virtud. Así ha sido decretado por Dios, el Todopoderoso, el Todo Alabado.",
+  "fuente": "Bahá’u’lláh",
+  "mimica": [
+   "Hacer la maleta para un viaje",
+   "Dejar un juguete favorito en casa",
+   "Caminar erguido con el pecho en alto"
+  ],
+  "vf": [
+   {
+    "afirmacion": "Quien parta por amor a la Causa debe llevar riquezas como mejor provisión para su viaje.",
+    "respuesta": false,
+    "aclaracion": "ponga toda su confianza en Dios, como la mejor provisión para su viaje"
+   },
+   {
+    "afirmacion": "El triunfo de Nuestra Fe debe ser el objeto supremo de quien enseñe.",
+    "respuesta": true,
+    "aclaracion": "debe considerar, en todo momento, el triunfo de Nuestra Fe como su objeto supremo"
+   },
+   {
+    "afirmacion": "Quienquiera se levante a enseñar Nuestra Causa debe necesariamente desprenderse de todas las cosas terrenales.",
+    "respuesta": true,
+    "aclaracion": "debe necesariamente desprenderse de todas las cosas terrenales"
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿En qué debe poner su confianza quien deja su hogar por la Causa?",
+    "opciones": [
+     "En Dios",
+     "En sus ahorros",
+     "En sus amigos"
+    ],
+    "correcta": 0,
+    "aclaracion": "ponga toda su confianza en Dios, como la mejor provisión para su viaje"
+   },
+   {
+    "pregunta": "¿Con qué debe ataviarse quien parta por amor a la Causa?",
+    "opciones": [
+     "Con ropas de viaje",
+     "Con el manto de la virtud",
+     "Con el manto del orgullo"
+    ],
+    "correcta": 1,
+    "aclaracion": "que se atavíe con el manto de la virtud"
+   },
+   {
+    "pregunta": "¿Qué ha sido decretado en la Tabla guardada?",
+    "opciones": [
+     "Que el maestro acumule riquezas",
+     "Que el maestro permanezca en su hogar",
+     "Que el triunfo de Nuestra Fe sea el objeto supremo"
+    ],
+    "correcta": 2,
+    "aclaracion": "el triunfo de Nuestra Fe como su objeto supremo. Esto, ciertamente, ha sido decretado en la Tabla guardada"
+   }
+  ],
+  "pares": [
+   [
+    "quien se levante a enseñar Nuestra Causa",
+    "debe desprenderse de todas las cosas terrenales"
+   ],
+   [
+    "el triunfo de Nuestra Fe",
+    "su objeto supremo"
+   ],
+   [
+    "toda su confianza en Dios",
+    "la mejor provisión para su viaje"
+   ],
+   [
+    "cuando determine dejar su hogar",
+    "se atavíe con el manto de la virtud"
+   ]
+  ]
+ },
+ {
+  "texto": "Lo más importante de todo en estos días es guiar a las naciones y pueblos del mundo. Enseñar la Causa es de la mayor importancia, porque es la piedra angular de la base misma. Éste agraviado ha pasado sus días y sus noches promoviendo la Causa y urgiendo a las gentes al servicio. No descansó un solo instante hasta que la fama de la Causa de Dios fue proclamada en el mundo y las Melodías Celestiales del Reino de Abhá despertaron al Este y al Oeste. Los bienamados de Dios deben seguir igual ejemplo. Éste es el secreto de la fidelidad, éste es el requisito de servidumbre hacia el Umbral de Bahá.",
+  "fuente": "‘Abdu’l-Bahá",
+  "mimica": [
+   "Trabajar sin detenerse ni un instante",
+   "Proclamar una noticia hacia las cuatro direcciones",
+   "Seguir los pasos de un amigo"
+  ],
+  "vf": [
+   {
+    "afirmacion": "Los bienamados de Dios deben seguir el mismo ejemplo.",
+    "respuesta": true,
+    "aclaracion": "Los bienamados de Dios deben seguir igual ejemplo"
+   },
+   {
+    "afirmacion": "Enseñar la Causa es la piedra angular de la base misma.",
+    "respuesta": true,
+    "aclaracion": "porque es la piedra angular de la base misma"
+   },
+   {
+    "afirmacion": "Quien promovió la Causa descansó un instante durante el día.",
+    "respuesta": false,
+    "aclaracion": "No descansó un solo instante hasta que la fama de la Causa de Dios fue proclamada en el mundo"
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Qué es la piedra angular de la base misma?",
+    "opciones": [
+     "El descanso",
+     "Enseñar la Causa",
+     "La fama de la Causa"
+    ],
+    "correcta": 1,
+    "aclaracion": "Enseñar la Causa es de la mayor importancia, porque es la piedra angular de la base misma"
+   },
+   {
+    "pregunta": "¿Qué deben hacer los bienamados de Dios?",
+    "opciones": [
+     "Descansar un instante",
+     "Promover otra Causa",
+     "Seguir el mismo ejemplo"
+    ],
+    "correcta": 2,
+    "aclaracion": "Los bienamados de Dios deben seguir igual ejemplo"
+   },
+   {
+    "pregunta": "¿Cuál es el secreto de la fidelidad?",
+    "opciones": [
+     "Seguir el mismo ejemplo",
+     "Acumular riquezas",
+     "Viajar a otros países"
+    ],
+    "correcta": 0,
+    "aclaracion": "Los bienamados de Dios deben seguir igual ejemplo. Éste es el secreto de la fidelidad"
+   }
+  ],
+  "pares": [
+   [
+    "guiar a las naciones y pueblos del mundo",
+    "lo más importante de todo en estos días"
+   ],
+   [
+    "Enseñar la Causa",
+    "la piedra angular de la base misma"
+   ],
+   [
+    "seguir igual ejemplo",
+    "el secreto de la fidelidad"
+   ],
+   [
+    "el requisito de servidumbre",
+    "hacia el Umbral de Bahá"
+   ]
+  ]
+ },
+ {
+  "texto": "Entre otras cosas está el celebrar reuniones de enseñanza para que las almas benditas y los viejos entre los creyentes puedan reunir a los jóvenes en el amor a Dios en escuelas de instrucción y enseñarles todas las pruebas divinas y argumentos irrefutables, que puedan explicar y dilucidar la historia de la Causa e interpretar en los Libros y Epístolas divinos concernientes a la Manifestación del Prometido, para que los jóvenes puedan alcanzar conocimiento perfecto en todos estos grados.",
+  "fuente": "‘Abdu’l-Bahá",
+  "mimica": [
+   "Sentarse en círculo como en una escuela",
+   "Abrir un libro imaginario",
+   "Levantar la mano para preguntar"
+  ],
+  "vf": [
+   {
+    "afirmacion": "Las reuniones de enseñanza deben reunir a los jóvenes en el amor a Dios.",
+    "respuesta": true,
+    "aclaracion": "reunir a los jóvenes en el amor a Dios en escuelas de instrucción"
+   },
+   {
+    "afirmacion": "Las reuniones de enseñanza deben celebrarse sin jóvenes.",
+    "respuesta": false,
+    "aclaracion": "reunir a los jóvenes en el amor a Dios en escuelas de instrucción"
+   },
+   {
+    "afirmacion": "El objetivo es que los jóvenes alcancen conocimiento perfecto.",
+    "respuesta": true,
+    "aclaracion": "para que los jóvenes puedan alcanzar conocimiento perfecto"
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Quiénes deben reunir a los jóvenes en las escuelas de instrucción?",
+    "opciones": [
+     "Solo los jóvenes",
+     "Los viajeros",
+     "Las almas benditas y los viejos creyentes"
+    ],
+    "correcta": 2,
+    "aclaracion": "las almas benditas y los viejos entre los creyentes puedan reunir a los jóvenes"
+   },
+   {
+    "pregunta": "¿Qué deben enseñar a los jóvenes?",
+    "opciones": [
+     "Todas las pruebas divinas y argumentos irrefutables",
+     "Solo cuentos",
+     "Solo la historia"
+    ],
+    "correcta": 0,
+    "aclaracion": "enseñarles todas las pruebas divinas y argumentos irrefutables"
+   },
+   {
+    "pregunta": "¿Para qué se celebran las reuniones de enseñanza?",
+    "opciones": [
+     "Para que los jóvenes jueguen",
+     "Para que los jóvenes alcancen conocimiento perfecto",
+     "Para que los viejos descansen"
+    ],
+    "correcta": 1,
+    "aclaracion": "para que los jóvenes puedan alcanzar conocimiento perfecto en todos estos grados"
+   }
+  ],
+  "pares": [
+   [
+    "reunir a los jóvenes",
+    "en el amor a Dios"
+   ],
+   [
+    "escuelas de instrucción",
+    "las almas benditas y los viejos entre los creyentes"
+   ],
+   [
+    "explicar y dilucidar",
+    "la historia de la Causa"
+   ],
+   [
+    "los Libros y Epístolas divinos",
+    "la Manifestación del Prometido"
+   ]
+  ]
+ },
+ {
+  "texto": "Por tanto, ordenad vuestras vidas de acuerdo con el primer principio de la enseñanza divina: el amor. Servicio a la humanidad es servicio a Dios. Que el amor y la luz del Reino brillen a través de vosotros hasta que todos los que os busquen sean iluminados por su reflejo. Sed como estrellas, brillando y centelleando en la excelsitud de su posición celestial. ¿Apreciáis el día en el que vivís? ¡Este es el Siglo de la Bendita Perfección!",
+  "fuente": "‘Abdu’l-Bahá",
+  "mimica": [
+   "Abrir los brazos en cruz como una estrella",
+   "Dar la mano a quien necesita ayuda",
+   "Compartir la merienda con un amigo"
+  ],
+  "vf": [
+   {
+    "afirmacion": "Servicio a la humanidad no es servicio a Dios.",
+    "respuesta": false,
+    "aclaracion": "Servicio a la humanidad es servicio a Dios"
+   },
+   {
+    "afirmacion": "Debemos ser como estrellas que brillan y centellean.",
+    "respuesta": true,
+    "aclaracion": "Sed como estrellas, brillando y centelleando"
+   },
+   {
+    "afirmacion": "El primer principio de la enseñanza divina es el amor.",
+    "respuesta": true,
+    "aclaracion": "el primer principio de la enseñanza divina: el amor"
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Cuál es el primer principio de la enseñanza divina?",
+    "opciones": [
+     "El amor",
+     "La riqueza",
+     "El conocimiento"
+    ],
+    "correcta": 0,
+    "aclaracion": "el primer principio de la enseñanza divina: el amor"
+   },
+   {
+    "pregunta": "¿A través de quiénes deben brillar el amor y la luz del Reino?",
+    "opciones": [
+     "Solo a través de los líderes",
+     "Solo a través de las estrellas",
+     "A través de nosotros"
+    ],
+    "correcta": 2,
+    "aclaracion": "Que el amor y la luz del Reino brillen a través de vosotros"
+   },
+   {
+    "pregunta": "¿Cómo debemos ser según la cita?",
+    "opciones": [
+     "Como nubes en el cielo",
+     "Como estrellas brillando y centelleando",
+     "Como la luna"
+    ],
+    "correcta": 1,
+    "aclaracion": "Sed como estrellas, brillando y centelleando en la excelsitud de su posición celestial"
+   }
+  ],
+  "pares": [
+   [
+    "el primer principio de la enseñanza divina",
+    "el amor"
+   ],
+   [
+    "Servicio a la humanidad",
+    "servicio a Dios"
+   ],
+   [
+    "el amor y la luz del Reino",
+    "brillen a través de vosotros"
+   ],
+   [
+    "Sed como estrellas",
+    "brillando y centelleando"
+   ]
+  ]
+ },
+ {
+  "texto": "Aquellos que han abandonado su país por el propósito de enseñar nuestra Causa, a éstos los fortalecerá el Fiel Espíritu mediante su poder. Una compañía de nuestros ángeles escogidos los acompañará, como lo ha ordenado Aquel quien es el Todopoderoso, el Omnisapiente. ¡Cuán grande la bienaventuranza que espera a aquel que ha alcanzado el honor de servir al Todopoderoso! ¡Por mi vida! Ningún acto, por muy grande que sea, puede comparársele, excepto los hechos que han sido ordenados por Dios, el Omnipotente, el Más Poderoso. Tal servicio es, en verdad, el príncipe de toda buena acción y el ornamento de toda obra meritoria. Así ha sido ordenado por Aquel quien es el Soberano Revelador, el Antiguo de los Días.",
+  "fuente": "Bahá’u’lláh",
+  "mimica": [
+   "Cerrar la maleta para un viaje",
+   "Caminar al lado de un amigo",
+   "Recibir una medalla imaginaria con las manos"
+  ],
+  "vf": [
+   {
+    "afirmacion": "Cualquier acto, por muy grande que sea, puede compararse al servicio a Dios.",
+    "respuesta": false,
+    "aclaracion": "Ningún acto, por muy grande que sea, puede comparársele, excepto los hechos que han sido ordenados por Dios"
+   },
+   {
+    "afirmacion": "Quienes abandonaron su país por la Causa serán fortalecidos por el Fiel Espíritu.",
+    "respuesta": true,
+    "aclaracion": "a éstos los fortalecerá el Fiel Espíritu mediante su poder"
+   },
+   {
+    "afirmacion": "Una compañía de ángeles escogidos los acompañará.",
+    "respuesta": true,
+    "aclaracion": "Una compañía de nuestros ángeles escogidos los acompañará"
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Quién fortalecerá a quienes abandonaron su país por la Causa?",
+    "opciones": [
+     "Sus amigos",
+     "El Fiel Espíritu",
+     "Sus familiares"
+    ],
+    "correcta": 1,
+    "aclaracion": "a éstos los fortalecerá el Fiel Espíritu mediante su poder"
+   },
+   {
+    "pregunta": "¿Qué espera a quien ha alcanzado el honor de servir al Todopoderoso?",
+    "opciones": [
+     "La bienaventuranza",
+     "Una vida fácil",
+     "El olvido"
+    ],
+    "correcta": 0,
+    "aclaracion": "¡Cuán grande la bienaventuranza que espera a aquel que ha alcanzado el honor de servir al Todopoderoso!"
+   },
+   {
+    "pregunta": "¿Qué es, en verdad, tal servicio?",
+    "opciones": [
+     "Una carga pesada",
+     "Una obra meritoria común",
+     "El príncipe de toda buena acción"
+    ],
+    "correcta": 2,
+    "aclaracion": "Tal servicio es, en verdad, el príncipe de toda buena acción y el ornamento de toda obra meritoria"
+   }
+  ],
+  "pares": [
+   [
+    "quienes han abandonado su país",
+    "el propósito de enseñar nuestra Causa"
+   ],
+   [
+    "los fortalecerá mediante su poder",
+    "el Fiel Espíritu"
+   ],
+   [
+    "una compañía de nuestros ángeles escogidos",
+    "los acompañará"
+   ],
+   [
+    "Tal servicio",
+    "el príncipe de toda buena acción"
+   ]
+  ]
+ },
+ {
+  "texto": "Dios ha prescrito a cada uno el deber de enseñar su Causa. Quienquiera se levante a cumplir este deber, debe necesariamente, antes de proclamar su Mensaje, adornarse con el ornamento de un carácter recto y loable, para que sus palabras puedan atraer los corazones de aquellos que son receptivos a su llamado. Sin ello, nunca podrá esperar influir a sus oyentes.",
+  "fuente": "Bahá’u’lláh",
+  "mimica": [
+   "Arreglarse el cabello frente a un espejo imaginario",
+   "Inclinar la oreja para escuchar",
+   "Acercarse sonriente para saludar"
+  ],
+  "vf": [
+   {
+    "afirmacion": "Dios ha prescrito a cada uno el deber de enseñar su Causa.",
+    "respuesta": true,
+    "aclaracion": "Dios ha prescrito a cada uno el deber de enseñar su Causa"
+   },
+   {
+    "afirmacion": "Quien proclame el Mensaje no necesita adornarse con un carácter recto y loable.",
+    "respuesta": false,
+    "aclaracion": "debe necesariamente, antes de proclamar su Mensaje, adornarse con el ornamento de un carácter recto y loable"
+   },
+   {
+    "afirmacion": "Sin un carácter recto y loable, nunca podrá esperar influir a sus oyentes.",
+    "respuesta": true,
+    "aclaracion": "Sin ello, nunca podrá esperar influir a sus oyentes"
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Con qué debe adornarse quien se levante a proclamar el Mensaje?",
+    "opciones": [
+     "Con ropas de viaje",
+     "Con riquezas",
+     "Con el ornamento de un carácter recto y loable"
+    ],
+    "correcta": 2,
+    "aclaracion": "adornarse con el ornamento de un carácter recto y loable"
+   },
+   {
+    "pregunta": "¿Para qué sirve ese ornamento?",
+    "opciones": [
+     "Para impresionar a las multitudes",
+     "Para que sus palabras atraigan los corazones de los receptivos",
+     "Para ganarse amigos ricos"
+    ],
+    "correcta": 1,
+    "aclaracion": "para que sus palabras puedan atraer los corazones de aquellos que son receptivos a su llamado"
+   },
+   {
+    "pregunta": "¿Qué nunca podrá esperar quien carezca de ese carácter?",
+    "opciones": [
+     "Influir a sus oyentes",
+     "Enseñar la Causa",
+     "Proclamar el Mensaje"
+    ],
+    "correcta": 0,
+    "aclaracion": "Sin ello, nunca podrá esperar influir a sus oyentes"
+   }
+  ],
+  "pares": [
+   [
+    "Dios ha prescrito a cada uno",
+    "el deber de enseñar su Causa"
+   ],
+   [
+    "adornarse con el ornamento de un carácter recto y loable",
+    "antes de proclamar su Mensaje"
+   ],
+   [
+    "sus palabras puedan atraer los corazones",
+    "aquellos que son receptivos a su llamado"
+   ],
+   [
+    "Sin ello",
+    "nunca podrá esperar influir a sus oyentes"
+   ]
+  ]
+ },
+ {
+  "texto": "El dogmatismo de la iglesia ha sido descartado de una vez y para siempre. Lo que podrá controlar a la juventud y salvarla de los escollos del materialismo craso de la época es el poder de una genuina, constructiva y vívida Fe tal como la revelada al mundo por Bahá’u’lláh.",
+  "fuente": "En nombre de Shoghi Effendi",
+  "mimica": [
+   "Cerrar de golpe un libro viejo y apartarlo",
+   "Abrir los brazos como un faro que ilumina",
+   "Proteger una llama con las manos"
+  ],
+  "vf": [
+   {
+    "afirmacion": "La cita afirma que el dogmatismo de la iglesia sigue vigente para controlar a la juventud.",
+    "respuesta": false,
+    "aclaracion": "El dogmatismo de la iglesia ha sido descartado de una vez y para siempre."
+   },
+   {
+    "afirmacion": "La cita dice que la Fe fue revelada al mundo por Bahá’u’lláh.",
+    "respuesta": true,
+    "aclaracion": "una genuina, constructiva y vívida Fe tal como la revelada al mundo por Bahá’u’lláh."
+   },
+   {
+    "afirmacion": "La cita dice que el dogmatismo de la iglesia fue descartado de una vez y para siempre.",
+    "respuesta": true,
+    "aclaracion": "El dogmatismo de la iglesia ha sido descartado de una vez y para siempre."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Qué fue descartado de una vez y para siempre según la cita?",
+    "opciones": [
+     "El dogmatismo de la iglesia",
+     "El materialismo de la época",
+     "La Fe revelada por Bahá’u’lláh"
+    ],
+    "correcta": 0,
+    "aclaracion": "El dogmatismo de la iglesia ha sido descartado de una vez y para siempre."
+   },
+   {
+    "pregunta": "¿Qué salvará a la juventud de los escollos del materialismo craso?",
+    "opciones": [
+     "Las leyes de la iglesia",
+     "Las cosas de la tierra",
+     "El poder de una genuina y vívida Fe"
+    ],
+    "correcta": 2,
+    "aclaracion": "Lo que podrá controlar a la juventud y salvarla es el poder de una genuina, constructiva y vívida Fe."
+   },
+   {
+    "pregunta": "¿Quién reveló la Fe al mundo según la cita?",
+    "opciones": [
+     "La iglesia",
+     "Bahá’u’lláh",
+     "La juventud"
+    ],
+    "correcta": 1,
+    "aclaracion": "una genuina, constructiva y vívida Fe tal como la revelada al mundo por Bahá’u’lláh."
+   }
+  ],
+  "pares": [
+   [
+    "el dogmatismo de la iglesia",
+    "descartado de una vez y para siempre"
+   ],
+   [
+    "la juventud",
+    "salvada por el poder de una genuina Fe"
+   ],
+   [
+    "el materialismo craso de la época",
+    "sus escollos que amenazan a la juventud"
+   ],
+   [
+    "Bahá’u’lláh",
+    "quien reveló la Fe al mundo"
+   ]
+  ]
+ },
+ {
+  "texto": "A pesar de que la juventud bahá’í compadezca la condición en la que viven sus amigos no bahá’ís y no los condenan por ella, no deberían dejarse llevar, como ellos, por la ola de los acontecimientos mundiales.",
+  "fuente": "En nombre de Shoghi Effendi",
+  "mimica": [
+   "Sostener la mano de un amigo caído",
+   "Agarrarse fuerte contra una ola gigante",
+   "Levantar la mano en señal de alto"
+  ],
+  "vf": [
+   {
+    "afirmacion": "Según la cita, la juventud bahá’í no debe dejarse llevar por la ola de los acontecimientos mundiales.",
+    "respuesta": true,
+    "aclaracion": "no deberían dejarse llevar, como ellos, por la ola de los acontecimientos mundiales."
+   },
+   {
+    "afirmacion": "La cita dice que la juventud bahá’í compadece la condición de sus amigos no bahá’ís.",
+    "respuesta": true,
+    "aclaracion": "la juventud bahá’í compadezca la condición en la que viven sus amigos no bahá’ís"
+   },
+   {
+    "afirmacion": "La cita dice que la juventud bahá’í debe condenar a sus amigos por su condición.",
+    "respuesta": false,
+    "aclaracion": "y no los condenan por ella"
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Cómo debe la juventud bahá’í tratar la condición de sus amigos no bahá’ís?",
+    "opciones": [
+     "Condenándolos por ella",
+     "Compadeciéndola sin condenarlos",
+     "Ignorándola por completo"
+    ],
+    "correcta": 1,
+    "aclaracion": "la juventud bahá’í compadezca la condición en la que viven sus amigos no bahá’ís y no los condenan por ella"
+   },
+   {
+    "pregunta": "¿De qué no deberían dejarse llevar la juventud bahá’í como sus amigos?",
+    "opciones": [
+     "De la ola de los acontecimientos mundiales",
+     "De la compasión por los demás",
+     "De la ayuda a sus amigos"
+    ],
+    "correcta": 0,
+    "aclaracion": "no deberían dejarse llevar, como ellos, por la ola de los acontecimientos mundiales."
+   },
+   {
+    "pregunta": "¿Quiénes no deben ser condenados por su condición según la cita?",
+    "opciones": [
+     "La juventud bahá’í",
+     "Los líderes de la iglesia",
+     "Sus amigos no bahá’ís"
+    ],
+    "correcta": 2,
+    "aclaracion": "sus amigos no bahá’ís y no los condenan por ella"
+   }
+  ],
+  "pares": [
+   [
+    "la juventud bahá’í",
+    "compadece sin condenar a sus amigos"
+   ],
+   [
+    "sus amigos no bahá’ís",
+    "viven en una condición que merece compasión"
+   ],
+   [
+    "la ola de los acontecimientos mundiales",
+    "lo que no deben seguir como ellos"
+   ]
+  ]
+ },
+ {
+  "texto": "Estas energías con las que el Sol de la divina generosidad y la Fuente de guía celestial ha dotado a la realidad del hombre yacen, sin embargo, latentes dentro de él, así como la llama está oculta dentro de la vela y los rayos de luz están presentes potencialmente en la lámpara. El resplandor de estas energías puede ser oscurecido por los deseos mundanos, así como la luz del sol puede ser oculta bajo el polvo y escoria que cubren el espejo. Ni la vela, ni la lámpara pueden encenderse por sus propios esfuerzos sin ayuda, ni tampoco le será jamás posible al espejo librarse por sí solo de su escoria. Es claro y evidente que la lámpara nunca se encenderá mientras no se le prenda fuego, y a menos que no se limpie de la superficie del espejo la escoria que la cubre, éste nunca podrá representar la imagen del sol ni reflejar su luz y gloria.",
+  "fuente": "Bahá’u’lláh",
+  "mimica": [
+   "Frotar el polvo de un espejo",
+   "Acercar una cerilla encendida a una vela",
+   "Esconder una linterna bajo la arena"
+  ],
+  "vf": [
+   {
+    "afirmacion": "Según la cita, las energías con las que ha sido dotado el hombre yacen latentes dentro de él.",
+    "respuesta": true,
+    "aclaracion": "yacen, sin embargo, latentes dentro de él"
+   },
+   {
+    "afirmacion": "La cita afirma que la vela y la lámpara pueden encenderse por sus propios esfuerzos sin ayuda.",
+    "respuesta": false,
+    "aclaracion": "Ni la vela, ni la lámpara pueden encenderse por sus propios esfuerzos sin ayuda"
+   },
+   {
+    "afirmacion": "La cita dice que la luz del sol puede ser oculta bajo el polvo que cubre el espejo.",
+    "respuesta": true,
+    "aclaracion": "la luz del sol puede ser oculta bajo el polvo y escoria que cubren el espejo."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Dónde yacen las energías con las que ha sido dotado el hombre?",
+    "opciones": [
+     "Fuera de su alcance",
+     "En manos de otras personas",
+     "Latentes dentro de él"
+    ],
+    "correcta": 2,
+    "aclaracion": "yacen, sin embargo, latentes dentro de él"
+   },
+   {
+    "pregunta": "¿Qué puede oscurecer el resplandor de las energías del hombre según la cita?",
+    "opciones": [
+     "Los deseos mundanos",
+     "La falta de ayuda externa",
+     "La oscuridad de la noche"
+    ],
+    "correcta": 0,
+    "aclaracion": "El resplandor de estas energías puede ser oscurecido por los deseos mundanos."
+   },
+   {
+    "pregunta": "¿Qué debe hacerse para que el espejo refleje la imagen del sol?",
+    "opciones": [
+     "Girarlo hacia el sol",
+     "Limpiarle la escoria que lo cubre",
+     "Golpear el espejo"
+    ],
+    "correcta": 1,
+    "aclaracion": "a menos que se limpia de la superficie del espejo la escoria que la cubre, éste nunca podrá representar la imagen del sol"
+   }
+  ],
+  "pares": [
+   [
+    "la llama",
+    "oculta dentro de la vela"
+   ],
+   [
+    "los rayos de luz",
+    "presentes potencialmente en la lámpara"
+   ],
+   [
+    "los deseos mundanos",
+    "pueden oscurecer el resplandor de las energías"
+   ],
+   [
+    "el polvo y la escoria",
+    "ocultan la luz del sol en el espejo"
+   ]
+  ]
+ },
+ {
+  "texto": "Algunos prefirieron seguir los deseos de una inclinación corrupta mientras otros caminaron en el sendero de rectitud y verdad y fueron bien guiados. Di: No puede ser contado entre el pueblo de Bahá aquel que sigue sus deseos mundanos o fija su corazón en cosas de la tierra. Es mi verdadero seguidor quien, si llegare a un valle de oro puro, pasará derecho por él indiferente como una nube, y no se volverá ni detendrá.",
+  "fuente": "Bahá’u’lláh",
+  "mimica": [
+   "Caminar en línea recta sin desviar la mirada",
+   "Pasar de largo junto a un brillo dorado",
+   "Seguir un sendero recto con el dedo"
+  ],
+  "vf": [
+   {
+    "afirmacion": "Según la cita, el verdadero seguidor se detendrá ante un valle de oro puro.",
+    "respuesta": false,
+    "aclaracion": "pasará derecho por él indiferente como una nube, y no se volverá ni detendrá."
+   },
+   {
+    "afirmacion": "La cita dice que quien fija su corazón en cosas de la tierra no puede ser contado entre el pueblo de Bahá.",
+    "respuesta": true,
+    "aclaracion": "No puede ser contado entre el pueblo de Bahá aquel que sigue sus deseos mundanos o fija su corazón en cosas de la tierra."
+   },
+   {
+    "afirmacion": "Algunos prefirieron seguir los deseos de una inclinación corrupta según la cita.",
+    "respuesta": true,
+    "aclaracion": "Algunos prefirieron seguir los deseos de una inclinación corrupta"
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Qué prefirieron algunos según la cita?",
+    "opciones": [
+     "Seguir los deseos de una inclinación corrupta",
+     "Caminar en el sendero de rectitud",
+     "Servir la Causa de la Verdad"
+    ],
+    "correcta": 0,
+    "aclaracion": "Algunos prefirieron seguir los deseos de una inclinación corrupta"
+   },
+   {
+    "pregunta": "¿Cómo pasará el verdadero seguidor por un valle de oro puro?",
+    "opciones": [
+     "Se detendrá a admirarlo",
+     "Pasará derecho por él indiferente",
+     "Se volverá para recoger oro"
+    ],
+    "correcta": 1,
+    "aclaracion": "pasará derecho por él indiferente como una nube, y no se volverá ni detendrá."
+   },
+   {
+    "pregunta": "¿A quién no puede contarse entre el pueblo de Bahá según la cita?",
+    "opciones": [
+     "A quien camina en el sendero de rectitud",
+     "A mi verdadero seguidor",
+     "A quien sigue sus deseos mundanos"
+    ],
+    "correcta": 2,
+    "aclaracion": "No puede ser contado entre el pueblo de Bahá aquel que sigue sus deseos mundanos o fija su corazón en cosas de la tierra."
+   }
+  ],
+  "pares": [
+   [
+    "una inclinación corrupta",
+    "sus deseos que siguieron algunos"
+   ],
+   [
+    "el sendero de rectitud y verdad",
+    "el camino que otros caminaron"
+   ],
+   [
+    "un valle de oro puro",
+    "lugar donde el verdadero seguidor pasará indiferente"
+   ],
+   [
+    "una nube",
+    "la indiferencia con la que pasará el seguidor"
+   ]
+  ]
+ },
+ {
+  "texto": "Empéñate día y noche en servir la Causa de Aquel quien es la Verdad Eterna, y sé desprendido de todo menos de Él. ¡Por mí mismo! Todo lo que veas en este Día, perecerá. Sumamente elevada será tu posición, si permaneces firme en la Causa de tu Señor. Hacia Él están dirigidos tus diligentes movimientos y en Él está tu descanso final.",
+  "fuente": "Bahá’u’lláh",
+  "mimica": [
+   "Cavar la tierra con las manos",
+   "Permanecer de pie firme como una montaña",
+   "Apoyarse en una roca para descansar"
+  ],
+  "vf": [
+   {
+    "afirmacion": "La cita dice que la posición será sumamente elevada si se permanece firme en la Causa del Señor.",
+    "respuesta": true,
+    "aclaracion": "Sumamente elevada será tu posición, si permaneces firme en la Causa de tu Señor."
+   },
+   {
+    "afirmacion": "La cita invita a empeñarse día y noche en servir la Causa de la Verdad Eterna.",
+    "respuesta": true,
+    "aclaracion": "Empéñate día y noche en servir la Causa de Aquel quien es la Verdad Eterna"
+   },
+   {
+    "afirmacion": "Según la cita, todo lo que se vea en este Día permanecerá para siempre.",
+    "respuesta": false,
+    "aclaracion": "Todo lo que veas en este Día, perecerá."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿En qué deben empeñarse día y noche según la cita?",
+    "opciones": [
+     "En acumular riquezas",
+     "En servir la Causa de la Verdad Eterna",
+     "En buscar el descanso"
+    ],
+    "correcta": 1,
+    "aclaracion": "Empéñate día y noche en servir la Causa de Aquel quien es la Verdad Eterna"
+   },
+   {
+    "pregunta": "¿Qué ocurrirá con todo lo que se vea en este Día?",
+    "opciones": [
+     "Permanecerá intacto",
+     "Será olvidado por todos",
+     "Perecerá"
+    ],
+    "correcta": 2,
+    "aclaracion": "Todo lo que veas en este Día, perecerá."
+   },
+   {
+    "pregunta": "¿Cuándo será sumamente elevada la posición según la cita?",
+    "opciones": [
+     "Si permaneces firme en la Causa de tu Señor",
+     "Si acumulas riquezas materiales",
+     "Si buscas el descanso final"
+    ],
+    "correcta": 0,
+    "aclaracion": "Sumamente elevada será tu posición, si permaneces firme en la Causa de tu Señor."
+   }
+  ],
+  "pares": [
+   [
+    "la Verdad Eterna",
+    "Aquel cuya Causa hay que servir día y noche"
+   ],
+   [
+    "todo lo que se vea en este Día",
+    "perecerá"
+   ],
+   [
+    "permanecer firme en la Causa del Señor",
+    "elevará sumamente la posición"
+   ],
+   [
+    "el descanso final",
+    "está en Él"
+   ]
+  ]
+ },
+ {
+  "texto": "No dejéis que vuestras vanas fantasías, vuestras malas pasiones, vuestra insinceridad y ceguera de corazón apaguen el brillo ni manchen la santidad de tan excelsa posición. Sois como el pájaro que se remonta, con toda la fuerza de sus poderosas alas y con completa y alegre confianza, en la inmensidad de los cielos hasta que, impelido a satisfacer su hambre, se vuelve anhelante al agua y barro de la tierra bajo él y, atrapado en la red de su deseo, se encuentra impotente para reanudar su vuelo hacia los reinos de donde vino.",
+  "fuente": "Bahá’u’lláh",
+  "mimica": [
+   "Batir fuerte las alas en el aire",
+   "Bajar picoteando barro del suelo",
+   "Quedarse atrapado en una red"
+  ],
+  "vf": [
+   {
+    "afirmacion": "La cita advierte que las vanas fantasías no deben apagar el brillo de la excelsa posición.",
+    "respuesta": true,
+    "aclaracion": "No dejéis que vuestras vanas fantasías, vuestras malas pasiones, vuestra insinceridad y ceguera de corazón apaguen el brillo"
+   },
+   {
+    "afirmacion": "Según la cita, el pájaro se mantiene siempre en los cielos sin bajar nunca a la tierra.",
+    "respuesta": false,
+    "aclaracion": "se vuelve anhelante al agua y barro de la tierra bajo él y, atrapado en la red de su deseo, se encuentra impotente para reanudar su vuelo"
+   },
+   {
+    "afirmacion": "La cita compara a las personas con un pájaro que se remonta a los cielos.",
+    "respuesta": true,
+    "aclaracion": "Sois como el pájaro que se remonta, con toda la fuerza de sus poderosas alas y con completa y alegre confianza, en la inmensidad de los cielos"
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Qué no deben dejar que apague el brillo de la excelsa posición?",
+    "opciones": [
+     "El vuelo del pájaro",
+     "La confianza alegre",
+     "Las vanas fantasías y las malas pasiones"
+    ],
+    "correcta": 2,
+    "aclaracion": "No dejéis que vuestras vanas fantasías, vuestras malas pasiones, vuestra insinceridad y ceguera de corazón apaguen el brillo"
+   },
+   {
+    "pregunta": "¿Por qué baja el pájaro hacia la tierra según la cita?",
+    "opciones": [
+     "Para descansar entre las nubes",
+     "Impulsionado por su hambre",
+     "Para escapar de la red"
+    ],
+    "correcta": 1,
+    "aclaracion": "impelido a satisfacer su hambre, se vuelve anhelante al agua y barro de la tierra bajo él"
+   },
+   {
+    "pregunta": "¿A qué se comparan las personas en la cita?",
+    "opciones": [
+     "A un pájaro que se remonta a los cielos",
+     "A una lámpara que se apaga",
+     "A un espejo cubierto de polvo"
+    ],
+    "correcta": 0,
+    "aclaracion": "Sois como el pájaro que se remonta, con toda la fuerza de sus poderosas alas y con completa y alegre confianza, en la inmensidad de los cielos"
+   }
+  ],
+  "pares": [
+   [
+    "vuestras vanas fantasías",
+    "pueden apagar el brillo de la excelsa posición"
+   ],
+   [
+    "el pájaro",
+    "símbolo de quienes se remontan con confianza a los cielos"
+   ],
+   [
+    "el agua y barro de la tierra",
+    "lo que anhela el pájaro impelido por su hambre"
+   ],
+   [
+    "la red de su deseo",
+    "lo que lo atrapa y le impide reanudar el vuelo"
+   ]
+  ]
+ },
+ {
+  "texto": "El mérito del hombre reside en el servicio y la virtud, y no en la pompa de las riquezas y la opulencia. Poned atención para que vuestras palabras estén purificadas de ociosas fantasías y deseos mundanos y para que vuestras acciones estén limpias de astucias y sospechas. No disipéis la riqueza de vuestras preciosas vidas en pos de una inclinación perversa y corrupta, ni dejéis que vuestros esfuerzos se empleen en promover vuestro interés personal. Sed generosos en vuestros días de abundancia y pacientes en la hora del quebranto. A la adversidad le sigue el éxito y el regocijo viene tras la pena. Guardaos de la ociosidad y la pereza, aferraos a lo que beneficie a la humanidad, ya seáis jóvenes o viejos, de alto rango o humildes.",
+  "fuente": "Bahá’u’lláh",
+  "mimica": [
+   "Compartir la merienda con un amigo",
+   "Ayudar a alguien en un momento difícil",
+   "Limpiar juntos un espacio"
+  ],
+  "vf": [
+   {
+    "afirmacion": "El mérito del hombre reside en la pompa de las riquezas y la opulencia.",
+    "respuesta": false,
+    "aclaracion": "La cita dice que el mérito reside en el servicio y la virtud, y no en la pompa de las riquezas y la opulencia."
+   },
+   {
+    "afirmacion": "Debemos ser generosos en los días de abundancia y pacientes en la hora del quebranto.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: Sed generosos en vuestros días de abundancia y pacientes en la hora del quebranto."
+   },
+   {
+    "afirmacion": "El mérito del hombre reside en el servicio y la virtud.",
+    "respuesta": true,
+    "aclaracion": "La cita dice textualmente: El mérito del hombre reside en el servicio y la virtud."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿En qué reside el mérito del hombre, según la cita?",
+    "opciones": [
+     "En la pompa de las riquezas y la opulencia",
+     "En el servicio y la virtud",
+     "En la opulencia y el poder"
+    ],
+    "correcta": 1,
+    "aclaracion": "La cita dice que el mérito del hombre reside en el servicio y la virtud, no en la pompa de las riquezas."
+   },
+   {
+    "pregunta": "¿Cómo debemos portarnos en la hora del quebranto, según la cita?",
+    "opciones": [
+     "Con generosidad",
+     "Con impaciencia",
+     "Con paciencia"
+    ],
+    "correcta": 2,
+    "aclaracion": "La cita dice: Sed generosos en vuestros días de abundancia y pacientes en la hora del quebranto."
+   },
+   {
+    "pregunta": "¿Qué le sigue a la adversidad, según la cita?",
+    "opciones": [
+     "El éxito",
+     "La ociosidad",
+     "La pereza"
+    ],
+    "correcta": 0,
+    "aclaracion": "La cita dice textualmente: A la adversidad le sigue el éxito y el regocijo viene tras la pena."
+   }
+  ],
+  "pares": [
+   [
+    "servicio y la virtud",
+    "mérito del hombre"
+   ],
+   [
+    "días de abundancia",
+    "generosidad"
+   ],
+   [
+    "hora del quebranto",
+    "paciencia"
+   ],
+   [
+    "adversidad",
+    "éxito"
+   ]
+  ]
+ },
+ {
+  "texto": "Ciertas personas parecen estar totalmente privadas de entendimiento. Al aferrarse al cordón de las ociosas fantasías, se han apartado ellas mismas del Asa Segura. ¡Juro por mi vida! Si por un momento reflexionasen con imparcialidad sobre lo que ha enviado el Todomisericordioso, todos y cada uno de ellos pronunciarían espontáneamente estas palabras: \"Verdaderamente Tú eres la Verdad, la Verdad manifiesta\". Te incumbe volver tu mirada al Dios único y verdadero en toda circunstancia y tratar de servir a su Causa diligentemente.",
+  "fuente": "Bahá’u’lláh",
+  "mimica": [
+   "Seguir a alguien que se aleja",
+   "Levantar la mirada hacia el cielo",
+   "Guiar a alguien de vuelta al camino"
+  ],
+  "vf": [
+   {
+    "afirmacion": "En toda circunstancia debemos volver la mirada al Dios único y verdadero.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: Te incumbe volver tu mirada al Dios único y verdadero en toda circunstancia."
+   },
+   {
+    "afirmacion": "Quienes se aferran a las ociosas fantasías se han apartado del Asa Segura.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: Al aferrarse al cordón de las ociosas fantasías, se han apartado ellas mismas del Asa Segura."
+   },
+   {
+    "afirmacion": "Quienes se aferran a las ociosas fantasías se han acercado al Asa Segura.",
+    "respuesta": false,
+    "aclaracion": "La cita dice que se han apartado ellas mismas del Asa Segura, no que se han acercado."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Qué les ocurre a quienes se aferran al cordón de las ociosas fantasías?",
+    "opciones": [
+     "Se apartan del Asa Segura",
+     "Se acercan al Asa Segura",
+     "Reflexionan con imparcialidad"
+    ],
+    "correcta": 0,
+    "aclaracion": "La cita dice que al aferrarse al cordón de las ociosas fantasías se han apartado ellas mismas del Asa Segura."
+   },
+   {
+    "pregunta": "¿A quién debe volver la mirada el creyente en toda circunstancia?",
+    "opciones": [
+     "A las ociosas fantasías",
+     "Al Dios único y verdadero",
+     "A los asuntos de este mundo"
+    ],
+    "correcta": 1,
+    "aclaracion": "La cita dice: Te incumbe volver tu mirada al Dios único y verdadero en toda circunstancia."
+   },
+   {
+    "pregunta": "¿Cómo debe servir el creyente a la Causa de Dios, según la cita?",
+    "opciones": [
+     "Con ociosidad",
+     "Con fanatismo",
+     "Diligentemente"
+    ],
+    "correcta": 2,
+    "aclaracion": "La cita dice: tratar de servir a su Causa diligentemente."
+   }
+  ],
+  "pares": [
+   [
+    "ociosas fantasías",
+    "alejamiento del Asa Segura"
+   ],
+   [
+    "mirada",
+    "Dios único y verdadero"
+   ],
+   [
+    "servir a su Causa",
+    "diligencia"
+   ],
+   [
+    "reflexión con imparcialidad",
+    "pronunciar la Verdad"
+   ]
+  ]
+ },
+ {
+  "texto": "El hombre está sumergido en los asuntos de este mundo. Sus miras, objetivos y logros son mortales, mientras que Dios desea realizaciones inmortales. En su corazón no existe el pensamiento de Dios. Ha sacrificado su porción y sus derechos de nacimiento a la espiritualidad divina. El deseo y la pasión, como dos caballos desbocados, le han arrancado las riendas de control. Y galopan locamente en el yermo campo. Esta es la causa de su regreso a los apetitos y pasiones del reino animal.",
+  "fuente": "‘Abdu’l-Bahá",
+  "mimica": [
+   "Tirar de unas riendas que se escapan",
+   "Perseguir dos caballos imaginarios",
+   "Bajar la mirada hacia el suelo"
+  ],
+  "vf": [
+   {
+    "afirmacion": "Las miras, objetivos y logros del hombre son mortales.",
+    "respuesta": true,
+    "aclaracion": "La cita dice textualmente: Sus miras, objetivos y logros son mortales."
+   },
+   {
+    "afirmacion": "Dios desea realizaciones mortales.",
+    "respuesta": false,
+    "aclaracion": "La cita dice que Dios desea realizaciones inmortales, no mortales."
+   },
+   {
+    "afirmacion": "El deseo y la pasión son como dos caballos desbocados.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: El deseo y la pasión, como dos caballos desbocados, le han arrancado las riendas de control."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Qué desea Dios, según la cita?",
+    "opciones": [
+     "Realizaciones mortales",
+     "Apetitos del reino animal",
+     "Realizaciones inmortales"
+    ],
+    "correcta": 2,
+    "aclaracion": "La cita dice textualmente: Dios desea realizaciones inmortales."
+   },
+   {
+    "pregunta": "¿A qué se comparan el deseo y la pasión en la cita?",
+    "opciones": [
+     "A las riendas de control",
+     "A dos caballos desbocados",
+     "A los pensamientos de Dios"
+    ],
+    "correcta": 1,
+    "aclaracion": "La cita dice: El deseo y la pasión, como dos caballos desbocados."
+   },
+   {
+    "pregunta": "¿Cómo son las miras, objetivos y logros del hombre, según la cita?",
+    "opciones": [
+     "Mortales",
+     "Inmortales",
+     "Divinos"
+    ],
+    "correcta": 0,
+    "aclaracion": "La cita dice textualmente: Sus miras, objetivos y logros son mortales."
+   }
+  ],
+  "pares": [
+   [
+    "miras y logros del hombre",
+    "mortales"
+   ],
+   [
+    "lo que Dios desea",
+    "realizaciones inmortales"
+   ],
+   [
+    "deseo y la pasión",
+    "dos caballos desbocados"
+   ],
+   [
+    "reino animal",
+    "apetitos y pasiones"
+   ]
+  ]
+ },
+ {
+  "texto": "Pese a que la religión haya sido una gran fuerza vital en la historia de la humanidad, y por dramático que sea el actual resurgimiento del fanatismo religioso militante, desde hace décadas, un número cada vez mayor de personas considera que la religión y las instituciones religiosas están desconectadas de las principales inquietudes del mundo moderno. En lugar suyo, la gente se ha entregado a la búsqueda hedonista de la satisfacción material, o a ideologías de origen humano, diseñadas para rescatar a la sociedad de los males evidentes bajo los cuales sufre.",
+  "fuente": "Casa Universal de Justicia",
+  "mimica": [
+   "Seguir a alguien que camina alejándose",
+   "Perseguir una burbuja que flota",
+   "Señalar hacia el horizonte"
+  ],
+  "vf": [
+   {
+    "afirmacion": "Un número cada vez mayor de personas considera que la religión está conectada con las inquietudes del mundo moderno.",
+    "respuesta": false,
+    "aclaracion": "La cita dice que la gente considera que la religión y las instituciones religiosas están desconectadas de las principales inquietudes del mundo moderno."
+   },
+   {
+    "afirmacion": "Algunas personas se han entregado a la búsqueda hedonista de la satisfacción material.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: la gente se ha entregado a la búsqueda hedonista de la satisfacción material."
+   },
+   {
+    "afirmacion": "La religión ha sido una gran fuerza vital en la historia de la humanidad.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: la religión haya sido una gran fuerza vital en la historia de la humanidad."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Qué considera un número cada vez mayor de personas sobre la religión?",
+    "opciones": [
+     "Que es una gran fuerza vital",
+     "Que rescata a la sociedad",
+     "Que está desconectada de las principales inquietudes del mundo moderno"
+    ],
+    "correcta": 2,
+    "aclaracion": "La cita dice que la gente considera que la religión está desconectada de las principales inquietudes del mundo moderno."
+   },
+   {
+    "pregunta": "¿A qué se ha entregado la gente en lugar de la religión, según la cita?",
+    "opciones": [
+     "A la búsqueda hedonista de la satisfacción material",
+     "A ideologías divinas",
+     "A la fe en las instituciones religiosas"
+    ],
+    "correcta": 0,
+    "aclaracion": "La cita dice: la gente se ha entregado a la búsqueda hedonista de la satisfacción material."
+   },
+   {
+    "pregunta": "¿Cómo describe la cita el resurgimiento del fanatismo religioso militante?",
+    "opciones": [
+     "Ha desaparecido por completo",
+     "Es dramático y dura desde hace décadas",
+     "Es una fuerza vital de la historia"
+    ],
+    "correcta": 1,
+    "aclaracion": "La cita habla del actual resurgimiento del fanatismo religioso militante, dramático, desde hace décadas."
+   }
+  ],
+  "pares": [
+   [
+    "gran fuerza vital",
+    "religión en la historia de la humanidad"
+   ],
+   [
+    "desconectada del mundo moderno",
+    "lo que muchas personas piensan de la religión"
+   ],
+   [
+    "búsqueda hedonista",
+    "satisfacción material"
+   ],
+   [
+    "ideologías de origen humano",
+    "rescatar a la sociedad de los males"
+   ]
+  ]
+ },
+ {
+  "texto": "Muy especialmente, en la glorificación de los fines materiales, a la vez origen y característica común de todas esas ideologías, es donde se encuentran las raíces con las que se nutre el sofisma de que los seres humanos son incorregiblemente egoístas y agresivos. Es aquí, precisamente, donde debe limpiarse el terreno para construir un nuevo mundo digno de nuestros descendientes.",
+  "fuente": "Casa Universal de Justicia",
+  "mimica": [
+   "Barrer el suelo de una habitación",
+   "Plantar una semilla",
+   "Construir una torre con bloques"
+  ],
+  "vf": [
+   {
+    "afirmacion": "Debe limpiarse el terreno para construir un nuevo mundo digno de los descendientes.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: debe limpiarse el terreno para construir un nuevo mundo digno de nuestros descendientes."
+   },
+   {
+    "afirmacion": "Las raíces del sofisma sobre los seres humanos se encuentran en la glorificación de los fines materiales.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: en la glorificación de los fines materiales es donde se encuentran las raíces con las que se nutre el sofisma."
+   },
+   {
+    "afirmacion": "El sofisma afirma que los seres humanos son incorregiblemente generosos.",
+    "respuesta": false,
+    "aclaracion": "La cita dice que el sofisma es que los seres humanos son incorregiblemente egoístas y agresivos."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Dónde se encuentran las raíces del sofisma sobre la naturaleza de los seres humanos?",
+    "opciones": [
+     "En la glorificación de los fines materiales",
+     "En la historia de la humanidad",
+     "En las instituciones religiosas"
+    ],
+    "correcta": 0,
+    "aclaracion": "La cita dice: en la glorificación de los fines materiales es donde se encuentran las raíces con las que se nutre el sofisma."
+   },
+   {
+    "pregunta": "¿Cómo describe el sofisma a los seres humanos, según la cita?",
+    "opciones": [
+     "Incorregiblemente generosos",
+     "Incorregiblemente pacíficos",
+     "Incorregiblemente egoístas y agresivos"
+    ],
+    "correcta": 2,
+    "aclaracion": "La cita dice: el sofisma de que los seres humanos son incorregiblemente egoístas y agresivos."
+   },
+   {
+    "pregunta": "¿Qué debe hacerse en ese lugar para construir un nuevo mundo?",
+    "opciones": [
+     "Sembrar desconfianza",
+     "Limpiar el terreno",
+     "Ignorarlo por completo"
+    ],
+    "correcta": 1,
+    "aclaracion": "La cita dice: debe limpiarse el terreno para construir un nuevo mundo digno de nuestros descendientes."
+   }
+  ],
+  "pares": [
+   [
+    "glorificación de los fines materiales",
+    "origen y característica común de las ideologías"
+   ],
+   [
+    "sofisma",
+    "seres humanos incorregiblemente egoístas y agresivos"
+   ],
+   [
+    "terreno",
+    "limpieza"
+   ],
+   [
+    "nuevo mundo",
+    "digno de nuestros descendientes"
+   ]
+  ]
+ },
+ {
+  "texto": "Que realmente enfrenten con confianza los desafíos que les esperan. Imbuidos de esa excelencia y la correspondiente humildad, con tenacidad y amorosa servidumbre, los jóvenes de hoy deben avanzar hacia las primeras filas de las profesiones, industrias, artes y oficios que son necesarias para continuar el progreso de la humanidad; esto para asegurar que el espíritu de la Causa vierta su luz sobre todas estas importantes áreas del quehacer humano. Además, al aspirar a dominar los conceptos unificadores y las tecnologías en rápido progreso de esta era de las comunicaciones, ellos pueden y, de hecho, deben también garantizar que sean transmitidos al futuro los conocimientos prácticos que permitan conservar los maravillosos e indispensables logros del pasado. La transformación que ha de ocurrir en el funcionamiento de la sociedad ciertamente dependerá en gran medida de la eficacia de los preparativos que los jóvenes hagan para el mundo que heredarán.",
+  "fuente": "Casa Universal de Justicia",
+  "mimica": [
+   "Avanzar hasta el frente de un grupo",
+   "Pasar un objeto de mano en mano",
+   "Cargar algo pesado con esfuerzo"
+  ],
+  "vf": [
+   {
+    "afirmacion": "Los jóvenes deben avanzar hacia las primeras filas de las profesiones necesarias para el progreso de la humanidad.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: los jóvenes de hoy deben avanzar hacia las primeras filas de las profesiones, industrias, artes y oficios que son necesarias para continuar el progreso de la humanidad."
+   },
+   {
+    "afirmacion": "Los jóvenes no deben aspirar a dominar las tecnologías de esta era de las comunicaciones.",
+    "respuesta": false,
+    "aclaracion": "La cita dice que ellos pueden y de hecho deben aspirar a dominar los conceptos unificadores y las tecnologías en rápido progreso de esta era de las comunicaciones."
+   },
+   {
+    "afirmacion": "La transformación de la sociedad dependerá en gran medida de los preparativos que los jóvenes hagan.",
+    "respuesta": true,
+    "aclaracion": "La cita dice: la transformación que ha de ocurrir en el funcionamiento de la sociedad ciertamente dependerá en gran medida de la eficacia de los preparativos que los jóvenes hagan."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Hacia dónde deben avanzar los jóvenes de hoy, según la cita?",
+    "opciones": [
+     "Hacia la ociosidad y la pereza",
+     "Hacia las primeras filas de las profesiones, industrias, artes y oficios necesarios",
+     "Hacia el ámbito exclusivamente material"
+    ],
+    "correcta": 1,
+    "aclaracion": "La cita dice: los jóvenes de hoy deben avanzar hacia las primeras filas de las profesiones, industrias, artes y oficios que son necesarias para continuar el progreso de la humanidad."
+   },
+   {
+    "pregunta": "¿Qué deben garantizar los jóvenes sobre los conocimientos prácticos del pasado?",
+    "opciones": [
+     "Que sean transmitidos al futuro",
+     "Que se pierdan con el tiempo",
+     "Que se limiten al presente"
+    ],
+    "correcta": 0,
+    "aclaracion": "La cita dice que deben garantizar que sean transmitidos al futuro los conocimientos prácticos que permitan conservar los logros del pasado."
+   },
+   {
+    "pregunta": "¿De qué dependerá en gran medida la transformación de la sociedad?",
+    "opciones": [
+     "De la ociosidad de las generaciones mayores",
+     "Del fanatismo religioso militante",
+     "De la eficacia de los preparativos que los jóvenes hagan para el mundo que heredarán"
+    ],
+    "correcta": 2,
+    "aclaracion": "La cita dice que dependerá en gran medida de la eficacia de los preparativos que los jóvenes hagan para el mundo que heredarán."
+   }
+  ],
+  "pares": [
+   [
+    "profesiones y oficios",
+    "progreso de la humanidad"
+   ],
+   [
+    "conocimientos prácticos",
+    "conservar los logros del pasado"
+   ],
+   [
+    "espíritu de la Causa",
+    "luz sobre el quehacer humano"
+   ],
+   [
+    "transformación de la sociedad",
+    "preparativos de los jóvenes"
+   ]
+  ]
+ },
+ {
+  "texto": "A cada uno de vosotros se os ordena que os dediquéis a alguna forma de ocupación, como un oficio, un arte y otras similares. Nosotros hemos exaltado misericordiosamente vuestro trabajo al rango de la adoración a Dios, el Verdadero. Ponderad en vuestros corazones acerca de la clemencia y las bendiciones de Dios y dadle gracias al atardecer y al amanecer. No malgastéis vuestro tiempo en la ociosidad y la pereza. Ocupaos en aquello que sea beneficioso para vosotros y para los demás. Así ha sido decretado en esta Tabla, desde cuyo horizonte brilla resplandeciente el sol de la sabiduría y la expresión.",
+  "fuente": "Bahá’u’lláh",
+  "mimica": [
+   "Construir algo útil con las manos",
+   "Unirse las manos en gratitud al atardecer",
+   "Ayudar a un vecino a cargar sus cosas"
+  ],
+  "vf": [
+   {
+    "afirmacion": "La cita recomienda malgastar el tiempo en la ociosidad y la pereza.",
+    "respuesta": false,
+    "aclaracion": "No malgastéis vuestro tiempo en la ociosidad y la pereza."
+   },
+   {
+    "afirmacion": "La cita exhorta a dar gracias a Dios al atardecer y al amanecer.",
+    "respuesta": true,
+    "aclaracion": "Ponderad en vuestros corazones acerca de la clemencia y las bendiciones de Dios y dadle gracias al atardecer y al amanecer."
+   },
+   {
+    "afirmacion": "La cita ordena a cada uno dedicarse a alguna forma de ocupación u oficio.",
+    "respuesta": true,
+    "aclaracion": "A cada uno de vosotros se os ordena que os dediquéis a alguna forma de ocupación, como un oficio, un arte."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Qué rango ha exaltado Dios al trabajo según la cita?",
+    "opciones": [
+     "El rango de la adoración a Dios",
+     "El rango de la riqueza",
+     "El rango del descanso"
+    ],
+    "correcta": 0,
+    "aclaracion": "Nosotros hemos exaltado misericordiosamente vuestro trabajo al rango de la adoración a Dios, el Verdadero."
+   },
+   {
+    "pregunta": "¿Qué recomienda la cita hacer con el tiempo?",
+    "opciones": [
+     "Malgastarlo en la pereza",
+     "Ocuparlo en algo beneficioso para uno y para los demás",
+     "Dedicarlo solo al descanso"
+    ],
+    "correcta": 1,
+    "aclaracion": "Ocupaos en aquello que sea beneficioso para vosotros y para los demás."
+   },
+   {
+    "pregunta": "¿Cuándo debe uno dar gracias a Dios según la cita?",
+    "opciones": [
+     "Solo al mediodía",
+     "Solo de noche",
+     "Al atardecer y al amanecer"
+    ],
+    "correcta": 2,
+    "aclaracion": "Dadle gracias al atardecer y al amanecer."
+   }
+  ],
+  "pares": [
+   [
+    "el trabajo",
+    "adoración a Dios"
+   ],
+   [
+    "no malgastar el tiempo",
+    "en la ociosidad y la pereza"
+   ],
+   [
+    "dar gracias a Dios",
+    "al atardecer y al amanecer"
+   ],
+   [
+    "el sol de la sabiduría",
+    "lo que brilla resplandeciente en el horizonte de la Tabla"
+   ]
+  ]
+ },
+ {
+  "texto": "Esfuérzate al máximo por prestar servicio a Dios, para que de ti surja lo que inmortalice tu memoria en su cielo glorioso y exaltado. Di: ¡Glorificado eres Tú, oh mi Dios! Te imploro, por el Lugar del Amanecer de tus signos y por el Revelador de tus claras señales, que me permitas asirme firmemente en todas las situaciones al cordón de tu amorosa providencia y sujetarme tenazmente al borde de tu generosidad. Cuéntame entre aquellos a quienes los cambios y azares del mundo no les han impedido servirte y mostrarte lealtad, a quienes el violento ataque de la gente no ha podido impedirles magnificar tu Nombre y celebrar tu alabanza.",
+  "fuente": "Bahá’u’lláh",
+  "mimica": [
+   "Agarrarse firmemente a una cuerda",
+   "Caminar con paso firme bajo la lluvia",
+   "Elevar las manos en alabanza"
+  ],
+  "vf": [
+   {
+    "afirmacion": "La cita pide ser contado entre quienes sirvieron a Dios con lealtad.",
+    "respuesta": true,
+    "aclaracion": "Cuéntame entre aquellos a quienes los cambios y azares del mundo no les han impedido servirte y mostrarte lealtad."
+   },
+   {
+    "afirmacion": "La cita pide esfuerzo al máximo por prestar servicio a Dios.",
+    "respuesta": true,
+    "aclaracion": "Esfuérzate al máximo por prestar servicio a Dios."
+   },
+   {
+    "afirmacion": "La cita pide soltarse de la providencia de Dios cuando las situaciones se complican.",
+    "respuesta": false,
+    "aclaracion": "Que me permitas asirme firmemente en todas las situaciones al cordón de tu amorosa providencia."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Por qué se pide esforzarse al máximo según la cita?",
+    "opciones": [
+     "Por acumular riquezas",
+     "Por prestar servicio a Dios",
+     "Por evitar las dificultades"
+    ],
+    "correcta": 1,
+    "aclaracion": "Esfuérzate al máximo por prestar servicio a Dios."
+   },
+   {
+    "pregunta": "¿A qué debe asirse firmemente el servidor en todas las situaciones?",
+    "opciones": [
+     "A las cosas del mundo",
+     "A las opiniones de la gente",
+     "Al cordón de la amorosa providencia de Dios"
+    ],
+    "correcta": 2,
+    "aclaracion": "Asirme firmemente en todas las situaciones al cordón de tu amorosa providencia."
+   },
+   {
+    "pregunta": "¿Cómo eran quienes no fueron impedidos por los azares del mundo según la cita?",
+    "opciones": [
+     "Leales al servir y magnificar el Nombre de Dios",
+     "Ocultos",
+     "Lejanos de Dios"
+    ],
+    "correcta": 0,
+    "aclaracion": "A quienes los cambios y azares del mundo no les han impedido servirte y mostrarte lealtad, a quienes el violento ataque de la gente no ha podido impedirles magnificar tu Nombre."
+   }
+  ],
+  "pares": [
+   [
+    "asirse firmemente",
+    "al cordón de la amorosa providencia"
+   ],
+   [
+    "sujetarse tenazmente",
+    "al borde de la generosidad"
+   ],
+   [
+    "servir y mostrar lealtad",
+    "lo que los cambios y azares del mundo no impidieron"
+   ],
+   [
+    "magnificar el Nombre",
+    "lo que el violento ataque de la gente no impidió"
+   ]
+  ]
+ },
+ {
+  "texto": "Incumbe al pueblo de Bahá, morir al mundo y a todo lo que hay en él; ser tan desprendidos de las cosas terrenales que los moradores del Paraíso, inhalen de su vestidura la dulce fragancia de la santidad; para que todos los pueblos de la tierra reconozcan en sus rostros el resplandor del Todo Misericordioso, y mediante ellos se difundan los signos y señales de Dios, el Todopoderoso, el Sapientísimo.",
+  "fuente": "Bahá’u’lláh",
+  "mimica": [
+   "Soltar un objeto material con las manos",
+   "Caminar con las manos vacías y ligeras",
+   "Sonreír irradiando paz"
+  ],
+  "vf": [
+   {
+    "afirmacion": "La cita habla del desprendimiento de las cosas terrenales.",
+    "respuesta": true,
+    "aclaracion": "Ser tan desprendidos de las cosas terrenales."
+   },
+   {
+    "afirmacion": "La cita pide aferrarse a las cosas del mundo.",
+    "respuesta": false,
+    "aclaracion": "Incumbe al pueblo de Bahá, morir al mundo y a todo lo que hay en él."
+   },
+   {
+    "afirmacion": "La cita desea que en los rostros se reconozca el resplandor del Todo Misericordioso.",
+    "respuesta": true,
+    "aclaracion": "Para que todos los pueblos de la tierra reconozcan en sus rostros el resplandor del Todo Misericordioso."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿A qué debe morir el pueblo de Bahá según la cita?",
+    "opciones": [
+     "A las dificultades diarias",
+     "Al silencio",
+     "Al mundo y a todo lo que hay en él"
+    ],
+    "correcta": 2,
+    "aclaracion": "Incumbe al pueblo de Bahá, morir al mundo y a todo lo que hay en él."
+   },
+   {
+    "pregunta": "¿Qué inhalarán los moradores del Paraíso de la vestidura de los desprendidos?",
+    "opciones": [
+     "La dulce fragancia de la santidad",
+     "El olor de la tierra",
+     "El aroma de las flores"
+    ],
+    "correcta": 0,
+    "aclaracion": "Que los moradores del Paraíso inhalen de su vestidura la dulce fragancia de la santidad."
+   },
+   {
+    "pregunta": "¿Qué se difunde mediante el pueblo de Bahá según la cita?",
+    "opciones": [
+     "Noticias del comercio",
+     "Los signos y señales de Dios",
+     "Historias del Paraíso"
+    ],
+    "correcta": 1,
+    "aclaracion": "Mediante ellos se difundan los signos y señales de Dios, el Todopoderoso, el Sapientísimo."
+   }
+  ],
+  "pares": [
+   [
+    "morir al mundo",
+    "lo que incumbe al pueblo de Bahá"
+   ],
+   [
+    "las cosas terrenales",
+    "de lo que deben estar desprendidos"
+   ],
+   [
+    "la dulce fragancia de la santidad",
+    "lo que inhalarán los moradores del Paraíso"
+   ],
+   [
+    "el resplandor del Todo Misericordioso",
+    "lo que se reconocerá en los rostros"
+   ]
+  ]
+ },
+ {
+  "texto": "Si se levantan para enseñar mi Causa, deben permitir que el hálito de Aquel quien es el Irrestringido les anime, y deben difundirla por toda la tierra con gran determinación, con mentes completamente centradas en Él y con corazones totalmente desprendidos de todas las cosas e independientes de ellas, y con almas santificadas de este mundo y de sus vanidades. Les incumbe escoger como mejor provisión para sus viajes, la confianza en Dios y ataviarse con el amor de su Señor, el Más Exaltado, el Todo Glorioso. Si así lo hacen, sus palabras tendrán influencia sobre sus oyentes.",
+  "fuente": "Bahá’u’lláh",
+  "mimica": [
+   "Empujar hacia adelante con ambos brazos",
+   "Llevarse la mano al pecho",
+   "Cargar una mochila de viaje"
+  ],
+  "vf": [
+   {
+    "afirmacion": "La cita recomienda llevar oro como mejor provisión para los viajes.",
+    "respuesta": false,
+    "aclaracion": "Les incumbe escoger como mejor provisión para sus viajes, la confianza en Dios."
+   },
+   {
+    "afirmacion": "La cita dice que las palabras tendrán influencia sobre los oyentes si se actúa así.",
+    "respuesta": true,
+    "aclaracion": "Si así lo hacen, sus palabras tendrán influencia sobre sus oyentes."
+   },
+   {
+    "afirmacion": "La cita dice que quienes enseñan la Causa deben difundirla por toda la tierra.",
+    "respuesta": true,
+    "aclaracion": "Deben difundirla por toda la tierra con gran determinación."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Qué deben permitir que anime a quienes se levantan para enseñar la Causa?",
+    "opciones": [
+     "Los aplausos de la gente",
+     "El hálito de Aquel quien es el Irrestringido",
+     "El éxito material"
+    ],
+    "correcta": 1,
+    "aclaracion": "Deben permitir que el hálito de Aquel quien es el Irrestringido les anime."
+   },
+   {
+    "pregunta": "¿Cuál es la mejor provisión para los viajes según la cita?",
+    "opciones": [
+     "El dinero",
+     "Las armas",
+     "La confianza en Dios"
+    ],
+    "correcta": 2,
+    "aclaracion": "Les incumbe escoger como mejor provisión para sus viajes, la confianza en Dios."
+   },
+   {
+    "pregunta": "¿Cómo deben ser los corazones con los que se difunde la Causa?",
+    "opciones": [
+     "Totalmente desprendidos de todas las cosas",
+     "Llenos de las vanidades del mundo",
+     "Llenos de temores"
+    ],
+    "correcta": 0,
+    "aclaracion": "Con corazones totalmente desprendidos de todas las cosas e independientes de ellas."
+   }
+  ],
+  "pares": [
+   [
+    "el hálito del Irrestringido",
+    "lo que debe animar a quienes enseñan la Causa"
+   ],
+   [
+    "la confianza en Dios",
+    "la mejor provisión para los viajes"
+   ],
+   [
+    "el amor de su Señor",
+    "con lo que deben ataviarse"
+   ],
+   [
+    "la influencia sobre los oyentes",
+    "lo que tendrán las palabras si se actúa así"
+   ]
+  ]
+ },
+ {
+  "texto": "Debiera conformarse con poco y liberarse de todo deseo desmesurado. Debiera apreciar la compañía de quienes han renunciado al mundo y considerar que rehuir a la gente jactanciosa y mundana es un gran beneficio. Al amanecer de cada día debiera comulgar con Dios y perseverar con toda su alma en la búsqueda de su Amado. Debiera consumir todo pensamiento descarriado con la llama de su amorosa mención y, con la rapidez del relámpago, pasar por encima de todo lo que no sea Él.",
+  "fuente": "Bahá’u’lláh",
+  "mimica": [
+   "Comer una porción pequeña con las manos",
+   "Unirse las manos en oración al amanecer",
+   "Alejarse caminando de un grupo"
+  ],
+  "vf": [
+   {
+    "afirmacion": "La cita indica que uno debe comulgar con Dios al amanecer de cada día.",
+    "respuesta": true,
+    "aclaracion": "Al amanecer de cada día debiera comulgar con Dios."
+   },
+   {
+    "afirmacion": "La cita dice que uno debe conformarse con poco.",
+    "respuesta": true,
+    "aclaracion": "Debiera conformarse con poco y liberarse de todo deseo desmesurado."
+   },
+   {
+    "afirmacion": "La cita recomienda buscar la compañía de la gente jactanciosa y mundana.",
+    "respuesta": false,
+    "aclaracion": "Considerar que rehuir a la gente jactanciosa y mundana es un gran beneficio."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Con qué debe conformarse uno según la cita?",
+    "opciones": [
+     "Con mucho poder",
+     "Con la riqueza",
+     "Con poco"
+    ],
+    "correcta": 2,
+    "aclaracion": "Debiera conformarse con poco y liberarse de todo deseo desmesurado."
+   },
+   {
+    "pregunta": "¿A qué hora debe comulgar uno con Dios según la cita?",
+    "opciones": [
+     "Al amanecer de cada día",
+     "Al mediodía",
+     "Al anochecer"
+    ],
+    "correcta": 0,
+    "aclaracion": "Al amanecer de cada día debiera comulgar con Dios."
+   },
+   {
+    "pregunta": "¿Qué debe consumir uno con la llama de su amorosa mención?",
+    "opciones": [
+     "Todo alimento",
+     "Todo pensamiento descarriado",
+     "Todo juguete"
+    ],
+    "correcta": 1,
+    "aclaracion": "Debiera consumir todo pensamiento descarriado con la llama de su amorosa mención."
+   }
+  ],
+  "pares": [
+   [
+    "rehuir a la gente jactanciosa y mundana",
+    "un gran beneficio"
+   ],
+   [
+    "comulgar con Dios",
+    "al amanecer de cada día"
+   ],
+   [
+    "consumir todo pensamiento descarriado",
+    "con la llama de su amorosa mención"
+   ],
+   [
+    "pasar por encima de todo lo que no sea Él",
+    "con la rapidez del relámpago"
+   ]
+  ]
+ },
+ {
+  "texto": "El hombre debe hacer un esfuerzo elevado. Debe tratar de convertirse en un ser celestial y espiritual, encontrar el sendero hacia el Umbral de Dios y volverse aceptable ante Su vista. Esto es gloria eterna - estar cerca de Dios. Esto es soberanía eterna - estar imbuido de las virtudes del mundo humano. Esta es una bendición ilimitada - estar enteramente santificado e inmaculado de toda tacha y escoria.",
+  "fuente": "‘Abdu’l-Bahá",
+  "mimica": [
+   "Elevar los brazos hacia el cielo",
+   "Juntar las manos en oración",
+   "Abrir los brazos en calma"
+  ],
+  "vf": [
+   {
+    "afirmacion": "La cita dice que estar cerca de Dios es gloria eterna.",
+    "respuesta": true,
+    "aclaracion": "Esto es gloria eterna - estar cerca de Dios."
+   },
+   {
+    "afirmacion": "La cita dice que la soberanía eterna es acumular riquezas.",
+    "respuesta": false,
+    "aclaracion": "Esta es soberanía eterna - estar imbuido de las virtudes del mundo humano."
+   },
+   {
+    "afirmacion": "La cita dice que el hombre debe hacer un esfuerzo elevado.",
+    "respuesta": true,
+    "aclaracion": "El hombre debe hacer un esfuerzo elevado."
+   }
+  ],
+  "ss": [
+   {
+    "pregunta": "¿Qué es la gloria eterna según la cita?",
+    "opciones": [
+     "Tener muchos bienes",
+     "Estar cerca de Dios",
+     "Ser conocido por todos"
+    ],
+    "correcta": 1,
+    "aclaracion": "Esto es gloria eterna - estar cerca de Dios."
+   },
+   {
+    "pregunta": "¿Qué es la soberanía eterna según la cita?",
+    "opciones": [
+     "Dominar a los demás",
+     "Tener poder sobre las cosas",
+     "Estar imbuido de las virtudes del mundo humano"
+    ],
+    "correcta": 2,
+    "aclaracion": "Esta es soberanía eterna - estar imbuido de las virtudes del mundo humano."
+   },
+   {
+    "pregunta": "¿De qué debe estar enteramente santificado el hombre según la cita?",
+    "opciones": [
+     "De toda tacha y escoria",
+     "De toda ocupación",
+     "De todo sueño"
+    ],
+    "correcta": 0,
+    "aclaracion": "Esto es una bendición ilimitada - estar enteramente santificado e inmaculado de toda tacha y escoria."
+   }
+  ],
+  "pares": [
+   [
+    "la gloria eterna",
+    "estar cerca de Dios"
+   ],
+   [
+    "la soberanía eterna",
+    "estar imbuido de las virtudes del mundo humano"
+   ],
+   [
+    "la bendición ilimitada",
+    "estar enteramente santificado e inmaculado"
+   ],
+   [
+    "el sendero hacia el Umbral de Dios",
+    "lo que el hombre debe tratar de encontrar"
+   ]
+  ]
+ }
+];
+/* ============================================================
+   El Jardín del Servicio — lógica del juego
+   Juego colaborativo para 2–6 jugadores, un solo teléfono.
+   ============================================================ */
+
+/* ---------- Utilidades ---------- */
+const $ = (id) => document.getElementById(id);
+const AZAR = (n) => Math.floor(Math.random() * n);
+function barajar(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = AZAR(i + 1);
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function el(tag, cls, html){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(html !== undefined) e.innerHTML = html;
+  return e;
+}
+function escapar(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function botonRotulo(txt, cls, fn){
+  const b = el('button', 'btn ' + (cls || 'primary'), txt);
+  b.type = 'button';
+  b.addEventListener('click', fn);
+  return b;
+}
+
+/* ---------- Constantes de juego ---------- */
+const RESULTADO_INFO = {
+  verde:    { emoji:'🌟', nombre:'Verde',    mensaje:'¡Floreciente! Excelente trabajo en equipo.', dado:'verde' },
+  amarillo: { emoji:'🌱', nombre:'Amarillo', mensaje:'¡Buen brote! Casi lo tienen por completo.', dado:'amarillo' },
+  rojo:     { emoji:'🌰', nombre:'Rojo',     mensaje:'Semilla plantada: toca reforzar un poco. ¡Siguen juntos!', dado:'rojo' }
+};
+const RANGO = { verde:5, amarillo:3, rojo:2 };
+const RANK = { rojo:1, amarillo:2, verde:3 };
+const TIPOS_RETO = [
+  { id:'memorizacion', icono:'🌱', nombre:'Memorización' },
+  { id:'mimica',       icono:'🎭', nombre:'Mímica' },
+  { id:'vf',           icono:'❓', nombre:'Verdadero y Falso' },
+  { id:'ss',           icono:'🎯', nombre:'Selección Simple' },
+  { id:'pares',        icono:'🔗', nombre:'Pareamiento' }
+];
+const FICHAS = [
+  { nombre:'Colibrí',   emoji:'🐦', color:'#2E7D5B' },
+  { nombre:'Mariposa',  emoji:'🦋', color:'#C9962B' },
+  { nombre:'Abeja',     emoji:'🐝', color:'#3A6EA5' },
+  { nombre:'Libélula',  emoji:'🧚', color:'#B4443C' },
+  { nombre:'Mariquita', emoji:'🐞', color:'#7D5BA6' },
+  { nombre:'Flor',      emoji:'🌸', color:'#2A9D8F' }
+];
+
+/* ---------- Estado ---------- */
+const estado = {
+  jugadores: [],      // {nombre, pos, ficha, ultimo}
+  turno: 0,
+  mazo: [],           // índices de CITAS pendientes
+  vistas: [],         // índices de citas vistos
+  casillas: [],       // 15 posiciones: null | 'verde' | 'amarillo' | 'rojo'
+  reto: null,
+  temporizadores: [],
+  intervalo: null
+};
+let nombresRegistro = ['', ''];
+
+function later(fn, ms){
+  const id = setTimeout(fn, ms);
+  estado.temporizadores.push(id);
+  return id;
+}
+function limpiarTemporizadores(){
+  estado.temporizadores.forEach((id) => clearTimeout(id));
+  estado.temporizadores = [];
+  if(estado.intervalo){ clearInterval(estado.intervalo); estado.intervalo = null; }
+}
+function mostrarPantalla(id){
+  document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Registro de jugadores ---------- */
+function renderRegistro(){
+  const cont = $('lista-nombres');
+  cont.innerHTML = '';
+  nombresRegistro.forEach((n, i) => {
+    const input = el('input', 'nombre');
+    input.type = 'text';
+    input.value = n;
+    input.maxLength = 20;
+    input.placeholder = 'Nombre del jugador ' + (i + 1);
+    input.setAttribute('aria-label', 'Nombre del jugador ' + (i + 1));
+    input.addEventListener('input', () => { nombresRegistro[i] = input.value; });
+    cont.appendChild(input);
+  });
+  $('btn-add').disabled = nombresRegistro.length >= 6;
+  $('btn-remove').disabled = nombresRegistro.length <= 2;
+}
+function iniciarEventosRegistro(){
+  $('btn-add').addEventListener('click', () => {
+    if(nombresRegistro.length < 6){ nombresRegistro.push(''); renderRegistro(); }
+  });
+  $('btn-remove').addEventListener('click', () => {
+    if(nombresRegistro.length > 2){ nombresRegistro.pop(); renderRegistro(); }
+  });
+  $('btn-start').addEventListener('click', () => {
+    const nombres = nombresRegistro.map((n) => n.trim());
+    if(nombres.some((n) => n === '')){
+      $('msg-registro').textContent = 'Escriban el nombre de todos los jugadores.';
+      return;
+    }
+    const unicos = new Set(nombres.map((n) => n.toLowerCase()));
+    if(unicos.size !== nombres.length){
+      $('msg-registro').textContent = 'Los nombres deben ser distintos entre sí.';
+      return;
+    }
+    $('msg-registro').textContent = '';
+    iniciarPartida(nombres);
+  });
+}
+
+/* ---------- Inicio de partida ---------- */
+function iniciarPartida(nombres){
+  limpiarTemporizadores();
+  estado.jugadores = nombres.map((n, i) => ({ nombre:n, pos:1, ficha:i, ultimo:null }));
+  estado.turno = 0;
+  estado.mazo = barajar(CITAS.map((_, i) => i));
+  estado.vistas = [];
+  estado.casillas = new Array(15).fill(null);
+  estado.reto = null;
+  construirJardin();
+  renderTablero();
+  mostrarPantalla('scr-juego');
+  comenzarTurno();
+}
+function reiniciar(){
+  limpiarTemporizadores();
+  document.querySelectorAll('.petalo').forEach((p) => p.remove());
+  const previos = estado.jugadores.map((j) => j.nombre);
+  estado.jugadores = [];
+  estado.vistas = [];
+  estado.casillas = new Array(15).fill(null);
+  estado.reto = null;
+  nombresRegistro = previos.length >= 2 ? previos : ['', ''];
+  renderRegistro();
+  mostrarPantalla('scr-registro');
+}
+
+/* ---------- Mazo de citas ---------- */
+function siguienteCita(){
+  if(estado.mazo.length === 0){
+    estado.mazo = barajar(CITAS.map((_, i) => i));
+  }
+  const idx = estado.mazo.pop();
+  estado.vistas.push(idx);
+  return CITAS[idx];
+}
+
+/* ---------- Tablero y jardín ---------- */
+function renderTablero(){
+  const cont = $('tablero');
+  cont.innerHTML = '';
+  for(let r = 0; r < 5; r++){
+    const fila = el('div', 'fila-tablero' + (r % 2 === 1 ? ' invertida' : ''));
+    for(let c = 0; c < 3; c++){
+      const num = r * 3 + c + 1;
+      const cas = el('div', 'casilla');
+      const color = estado.casillas[num - 1];
+      if(color) cas.classList.add('p-' + color);
+      if(num === 15) cas.classList.add('meta');
+      cas.appendChild(el('span', 'num', String(num)));
+      if(color){
+        const brote = color === 'verde' ? '🌸' : color === 'amarillo' ? '🌿' : '🌰';
+        cas.appendChild(el('span', 'brote', brote));
+      }
+      const fichas = el('div', 'fichas');
+      estado.jugadores.forEach((j) => {
+        if(j.pos === num){
+          const f = FICHAS[j.ficha];
+          const ficha = el('span', 'ficha', escapar(j.nombre.charAt(0).toUpperCase()));
+          ficha.style.background = f.color;
+          ficha.title = j.nombre + ' (' + f.nombre + ')';
+          fichas.appendChild(ficha);
+        }
+      });
+      cas.appendChild(fichas);
+      fila.appendChild(cas);
+    }
+    cont.appendChild(fila);
+  }
+  renderBanner();
+  actualizarJardin();
+}
+function renderBanner(){
+  const banner = $('turn-banner');
+  const j = estado.jugadores[estado.turno];
+  banner.innerHTML = '';
+  if(!j) return;
+  const f = FICHAS[j.ficha];
+  const chip = el('span', 'ficha ficha-mini', escapar(j.nombre.charAt(0).toUpperCase()));
+  chip.style.background = f.color;
+  banner.appendChild(chip);
+  banner.appendChild(document.createTextNode('Turno de ' + j.nombre + ' ' + f.emoji + ' · Casilla ' + j.pos));
+}
+function crearJardinSVG(){
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 300 100');
+  const suelo = document.createElementNS(NS, 'path');
+  suelo.setAttribute('d', 'M0 92 Q 75 84 150 90 T 300 92 L 300 100 L 0 100 Z');
+  suelo.setAttribute('fill', '#DDEEE2');
+  svg.appendChild(suelo);
+  const colores = ['#2E7D5B','#C9962B','#B4443C','#7D5BA6','#2A9D8F','#3A6EA5'];
+  for(let i = 0; i < 15; i++){
+    const x = 12 + i * 19.5;
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'flor');
+    const tallo = document.createElementNS(NS, 'line');
+    tallo.setAttribute('x1', x); tallo.setAttribute('y1', 94);
+    tallo.setAttribute('x2', x); tallo.setAttribute('y2', 74);
+    tallo.setAttribute('stroke', '#2E7D5B'); tallo.setAttribute('stroke-width', '2');
+    g.appendChild(tallo);
+    const color = colores[i % colores.length];
+    for(let p = 0; p < 5; p++){
+      const ang = (Math.PI * 2 * p) / 5 - Math.PI / 2;
+      const circ = document.createElementNS(NS, 'circle');
+      circ.setAttribute('cx', x + Math.cos(ang) * 6);
+      circ.setAttribute('cy', 68 + Math.sin(ang) * 6);
+      circ.setAttribute('r', '4.6');
+      circ.setAttribute('fill', color);
+      g.appendChild(circ);
+    }
+    const centro = document.createElementNS(NS, 'circle');
+    centro.setAttribute('cx', x); centro.setAttribute('cy', 68); centro.setAttribute('r', '3.4');
+    centro.setAttribute('fill', '#C9962B');
+    g.appendChild(centro);
+    svg.appendChild(g);
+  }
+  return svg;
+}
+function construirJardin(){
+  const cont = $('jardin-mini');
+  cont.innerHTML = '';
+  cont.appendChild(crearJardinSVG());
+}
+function actualizarJardin(){
+  const pintadas = estado.casillas.filter(Boolean).length;
+  document.querySelectorAll('#jardin-mini .flor').forEach((f, i) => {
+    f.classList.toggle('florecida', i < pintadas);
+  });
+}
+
+/* ---------- Flujo de turnos ---------- */
+function comenzarTurno(){
+  limpiarTemporizadores();
+  if(estado.jugadores.length && estado.jugadores.every((j) => j.pos >= 15)){
+    mostrarFinal();
+    return;
+  }
+  renderTablero();
+  mostrarPantalla('scr-juego');
+  const j = estado.jugadores[estado.turno];
+  const panel = $('panel');
+  panel.innerHTML = '';
+
+  // 1) El jugador ya llegó a la meta: se pasa su turno automáticamente.
+  if(j.pos >= 15){
+    panel.appendChild(el('p', '', '🎉 <strong>' + escapar(j.nombre) + '</strong> ya llegó al jardín. Pasamos al siguiente jugador…'));
+    later(avanzarTurno, 1800);
+    return;
+  }
+  // 2) Regla de avance en unidad: si se adelanta a todos los que siguen en camino, espera.
+  const enCamino = estado.jugadores.filter((o) => o !== j && o.pos < 15);
+  if(enCamino.length >= 2 && enCamino.every((o) => j.pos > o.pos)){
+    panel.appendChild(el('p', '', '⏳ <strong>' + escapar(j.nombre) + '</strong> espera al equipo en la casilla ' + j.pos + ' para avanzar juntos.'));
+    panel.appendChild(botonRotulo('Continuar ➜', 'primary', avanzarTurno));
+    return;
+  }
+  // 3) Turno normal.
+  const tipoDado = j.ultimo === 'amarillo' ? 'amarillo' : j.ultimo === 'rojo' ? 'rojo' : 'verde';
+  const info = el('div', '');
+  info.innerHTML =
+    '<p>Le toca a <strong>' + escapar(j.nombre) + '</strong> ' + FICHAS[j.ficha].emoji + '</p>' +
+    '<p class="hint">Dado <strong>' + tipoDado + '</strong> (1–' + RANGO[tipoDado] + ')' +
+    (tipoDado === 'verde' ? ' · el equipo <strong>elige</strong> el tipo de reto.' : ' · el reto se sortea al azar.') + '</p>';
+  panel.appendChild(info);
+  const dado = el('div', 'dado ' + tipoDado, '?');
+  panel.appendChild(dado);
+  panel.appendChild(botonRotulo('🎲 Lanzar el dado', 'primary big', () => lanzarDado(tipoDado)));
+}
+function avanzarTurno(){
+  limpiarTemporizadores();
+  estado.turno = (estado.turno + 1) % estado.jugadores.length;
+  comenzarTurno();
+}
+function despuesDelTurno(){
+  limpiarTemporizadores();
+  if(estado.jugadores.every((j) => j.pos >= 15)){ mostrarFinal(); return; }
+  avanzarTurno();
+}
+function lanzarDado(tipoDado){
+  limpiarTemporizadores();
+  const panel = $('panel');
+  panel.innerHTML = '';
+  const j = estado.jugadores[estado.turno];
+  const max = RANGO[tipoDado];
+  const dado = el('div', 'dado ' + tipoDado + ' rodando', '1');
+  panel.appendChild(dado);
+  panel.appendChild(el('p', 'hint', 'Rodando…'));
+  let cambios = 0;
+  const idIntervalo = setInterval(() => {
+    dado.textContent = String(1 + AZAR(max));
+    if(++cambios >= 10) clearInterval(idIntervalo);
+  }, 90);
+  later(() => {
+    clearInterval(idIntervalo);
+    const valor = 1 + AZAR(max);
+    dado.classList.remove('rodando');
+    dado.textContent = String(valor);
+    const antes = j.pos;
+    j.pos = Math.min(15, j.pos + valor);
+    renderTablero();
+    panel.innerHTML = '';
+    panel.appendChild(el('p', '', '<strong>' + escapar(j.nombre) + '</strong> sacó <strong>' + valor +
+      '</strong> y avanzó de la casilla ' + antes + ' a la <strong>' + j.pos + '</strong>.'));
+    if(tipoDado === 'verde'){
+      mostrarSelectorReto(panel);
+    } else {
+      mostrarRuleta(panel);
+    }
+  }, 1000);
+}
+function mostrarSelectorReto(panel){
+  panel.appendChild(el('p', '', '¡El equipo <strong>elige</strong> el reto de este turno!'));
+  TIPOS_RETO.forEach((t) => {
+    panel.appendChild(botonRotulo(t.icono + ' ' + t.nombre, 'sec opcion-reto', () => iniciarReto(t.id)));
+  });
+}
+function mostrarRuleta(panel){
+  panel.appendChild(el('p', '', '🎲 ¡El reto se sortea al azar!'));
+  const cont = el('div', 'ruleta');
+  const ops = TIPOS_RETO.map((t) => {
+    const d = el('div', 'opcion', t.icono);
+    d.title = t.nombre;
+    cont.appendChild(d);
+    return d;
+  });
+  panel.appendChild(cont);
+  panel.appendChild(el('p', 'hint', 'Sorteando el reto…'));
+  const destino = AZAR(TIPOS_RETO.length);
+  const pasos = 14;
+  const inicio = ((destino - pasos) % TIPOS_RETO.length + TIPOS_RETO.length) % TIPOS_RETO.length;
+  let paso = 0;
+  function tick(){
+    const idx = (inicio + paso) % TIPOS_RETO.length;
+    ops.forEach((o, i) => o.classList.toggle('activa', i === idx));
+    if(paso === pasos){
+      later(() => iniciarReto(TIPOS_RETO[destino].id), 500);
+      return;
+    }
+    paso++;
+    later(tick, 60 + paso * paso * 1.6);
+  }
+  tick();
+}
+
+/* ---------- Retos: estructura común ---------- */
+function iniciarReto(tipo){
+  if(estado.reto && !estado.reto.finalizado) return; // ya hay un reto en curso (protege de dobles toques)
+  limpiarTemporizadores();
+  const cita = siguienteCita();
+  estado.reto = { tipo:tipo, cita:cita, datos:{}, finalizado:false };
+  mostrarPantalla('scr-reto');
+  const cont = $('reto-contenido');
+  cont.innerHTML = '';
+  if(tipo === 'memorizacion') retoMemorizacion(cont);
+  else if(tipo === 'mimica') retoMimica(cont);
+  else if(tipo === 'vf') retoVF(cont);
+  else if(tipo === 'ss') retoSS(cont);
+  else if(tipo === 'pares') retoPares(cont);
+}
+function headReto(cont, tipoId, descripcion){
+  const t = TIPOS_RETO.find((x) => x.id === tipoId);
+  const j = estado.jugadores[estado.turno];
+  const head = el('div', 'reto-head');
+  head.appendChild(el('h2', '', t.icono + ' ' + t.nombre));
+  head.appendChild(el('span', 'hint', 'Turno de ' + escapar(j.nombre)));
+  cont.appendChild(head);
+  if(descripcion) cont.appendChild(el('p', 'hint', descripcion));
+}
+function bloqueCita(texto){
+  return el('div', 'cita-texto', escapar(texto));
+}
+function pasoLecturaCommon(zona, cita, rotuloBoton, siguiente){
+  zona.innerHTML = '';
+  zona.appendChild(el('p', '', 'Primero, lean la cita todos juntos en voz alta:'));
+  zona.appendChild(bloqueCita(cita.texto));
+  zona.appendChild(el('p', 'hint', 'Fuente: ' + escapar(cita.fuente)));
+  zona.appendChild(botonRotulo(rotuloBoton, 'primary', siguiente));
+}
+
+/* ---------- Reto A: Memorización ---------- */
+function retoMemorizacion(cont){
+  const cita = estado.reto.cita;
+  const datos = estado.reto.datos;
+  const palabras = cita.texto.split(/\s+/).filter(Boolean);
+  // 5 grupos aleatorios equilibrados
+  const orden = barajar(palabras.map((_, i) => i));
+  const grupo = new Array(palabras.length);
+  orden.forEach((idxPal, pos) => { grupo[idxPal] = pos % 5; });
+  datos.palabras = palabras;
+  datos.grupo = grupo;
+  datos.ronda = 1;
+  datos.lector = estado.turno;
+  datos.pista = false;
+
+  headReto(cont, 'memorizacion', 'Lean la cita en voz alta por turnos. En cada ronda se ocultan más palabras: ¡al final la recitan de memoria!');
+  const zonaProgreso = el('div', 'progreso-rondas');
+  const zonaLector = el('div', 'lector');
+  const zonaCita = el('div', 'cita-texto');
+  const zonaBotones = el('div', '');
+  cont.appendChild(zonaProgreso);
+  cont.appendChild(zonaLector);
+  cont.appendChild(zonaCita);
+  cont.appendChild(zonaBotones);
+
+  function mascara(palabra, pista){
+    return palabra.replace(/[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g, (m) => {
+      return pista ? m.charAt(0) + '____' : '_____';
+    });
+  }
+  function render(){
+    const r = datos.ronda;
+    zonaProgreso.innerHTML = '';
+    for(let i = 1; i <= 6; i++){
+      zonaProgreso.appendChild(el('div', 'punto' + (i <= r ? ' hecho' : '')));
+    }
+    const lector = estado.jugadores[datos.lector];
+    zonaLector.innerHTML = 'Ronda <strong>' + r + ' de 6</strong> · Lee en voz alta: <strong>' +
+      escapar(lector.nombre) + '</strong> ' + FICHAS[lector.ficha].emoji;
+    const ocultasHasta = r - 1; // ronda 1: ninguna; ronda 6: las 5 grupos (100 %)
+    zonaCita.innerHTML = palabras.map((w, i) => {
+      if(grupo[i] < ocultasHasta){
+        return '<span class="oculta">' + escapar(mascara(w, datos.pista)) + '</span>';
+      }
+      return escapar(w);
+    }).join(' ');
+    zonaBotones.innerHTML = '';
+    if(r < 6){
+      zonaBotones.appendChild(botonRotulo('He leído ✔', 'primary', () => {
+        datos.ronda++;
+        datos.lector = (datos.lector + 1) % estado.jugadores.length;
+        datos.pista = false;
+        render();
+      }));
+      const bp = botonRotulo('💡 Pista (primera letra)', 'sec', () => {
+        datos.pista = true;
+        render();
+        later(() => { datos.pista = false; render(); }, 2500);
+      });
+      bp.style.marginTop = '8px';
+      zonaBotones.appendChild(bp);
+    } else {
+      zonaBotones.appendChild(botonRotulo('He leído ✔', 'primary', () => {
+        zonaBotones.innerHTML = '';
+        zonaBotones.appendChild(botonRotulo('👀 Revelar cita', 'dorado', revelar));
+      }));
+    }
+  }
+  function revelar(){
+    zonaLector.innerHTML = '¡Hora de verificar! Lean la cita completa en pantalla.';
+    zonaCita.innerHTML = escapar(cita.texto);
+    zonaBotones.innerHTML = '';
+    zonaBotones.appendChild(el('p', '', '¿Cómo les fue al recitarla de memoria? Califiquen en grupo:'));
+    const op1 = botonRotulo('🟢 Fluida y completa', 'primary', () => terminarReto('verde'));
+    const op2 = botonRotulo('🟡 Con algunas ayudas', 'sec', () => terminarReto('amarillo'));
+    op2.style.borderColor = 'var(--dorado)';
+    op2.style.color = 'var(--dorado)';
+    const op3 = botonRotulo('🔴 Por reforzar', 'sec peligro', () => terminarReto('rojo'));
+    [op1, op2, op3].forEach((b) => {
+      b.style.margin = '6px 0';
+      zonaBotones.appendChild(b);
+    });
+  }
+  render();
+}
+
+/* ---------- Reto B: Mímica ---------- */
+function retoMimica(cont){
+  const cita = estado.reto.cita;
+  const j = estado.jugadores[estado.turno];
+  const datos = estado.reto.datos;
+  datos.indice = 0;
+  datos.adivinadas = 0;
+  datos.tiempo = 60;
+
+  headReto(cont, 'mimica', 'Una persona representa con gestos (sin hablar) y todo el equipo adivina. ¡Tienen 1 minuto!');
+  const zona = el('div', '');
+  cont.appendChild(zona);
+
+  function pasoPrivacidad(){
+    zona.innerHTML = '';
+    zona.appendChild(el('div', 'lector', '🤫 Pasa el teléfono <strong>solo a ' + escapar(j.nombre) +
+      '</strong>. Toca el botón cuando nadie más esté mirando.'));
+    zona.appendChild(el('p', 'hint', 'La persona en turno verá 3 acciones para representar con gestos. ¡Las demás adivinan!'));
+    zona.appendChild(botonRotulo('▶ Iniciar (1:00)', 'primary', pasoAccion));
+  }
+  function pasoAccion(){
+    zona.innerHTML = '';
+    const timer = el('div', 'timer', '1:00');
+    const info = el('p', 'hint');
+    const gesto = el('div', 'gesto');
+    const botones = el('div', '');
+    zona.appendChild(timer);
+    zona.appendChild(info);
+    zona.appendChild(gesto);
+    zona.appendChild(botones);
+
+    function renderGesto(){
+      const acciones = cita.mimica;
+      if(datos.indice >= acciones.length){ fin(); return; }
+      info.innerHTML = 'Gesto <strong>' + (datos.indice + 1) + ' de ' + acciones.length +
+        '</strong> · Adivinadas: <strong>' + datos.adivinadas + '</strong>';
+      gesto.textContent = acciones[datos.indice];
+      botones.innerHTML = '';
+      botones.appendChild(botonRotulo('¡Adivinada! 🎉', 'primary', () => {
+        datos.adivinadas++;
+        datos.indice++;
+        renderGesto();
+      }));
+      const b2 = botonRotulo('Pasar ➜', 'sec', () => {
+        datos.indice++;
+        renderGesto();
+      });
+      b2.style.marginTop = '8px';
+      botones.appendChild(b2);
+    }
+    function actualizarTimer(){
+      const t = datos.tiempo;
+      const m = Math.floor(t / 60);
+      const s = t % 60;
+      timer.textContent = m + ':' + String(s).padStart(2, '0');
+      timer.classList.toggle('urgente', t <= 10);
+    }
+    function fin(){
+      if(estado.reto.finalizado) return;
+      if(estado.intervalo){ clearInterval(estado.intervalo); estado.intervalo = null; }
+      const a = datos.adivinadas;
+      terminarReto(a >= 3 ? 'verde' : a === 2 ? 'amarillo' : 'rojo');
+    }
+    datos.tiempo = 60;
+    actualizarTimer();
+    renderGesto();
+    estado.intervalo = setInterval(() => {
+      datos.tiempo--;
+      if(datos.tiempo <= 0){
+        datos.tiempo = 0;
+        actualizarTimer();
+        fin();
+        return;
+      }
+      actualizarTimer();
+    }, 1000);
+  }
+  pasoLecturaCommon(zona, cita, 'Continuar al reto ➜', pasoPrivacidad);
+}
+
+/* ---------- Reto C: Verdadero y Falso ---------- */
+function retoVF(cont){
+  const cita = estado.reto.cita;
+  const datos = estado.reto.datos;
+  datos.indice = 0;
+  datos.aciertos = 0;
+
+  headReto(cont, 'vf', 'Respondan en equipo: 3 afirmaciones sobre lo que dice la cita.');
+  const zona = el('div', '');
+  cont.appendChild(zona);
+
+  function pasoPregunta(){
+    if(datos.indice >= 3){ fin(); return; }
+    const item = cita.vf[datos.indice];
+    zona.innerHTML = '';
+    zona.appendChild(el('p', 'hint', 'Afirmación ' + (datos.indice + 1) + ' de 3'));
+    zona.appendChild(el('div', 'gesto', escapar(item.afirmacion)));
+    const botones = el('div', '');
+    const zonaFB = el('div', '');
+    let respondida = false;
+    const bV = botonRotulo('✔ Verdadero', 'primary', () => responder(true));
+    const bF = botonRotulo('✖ Falso', 'sec', () => responder(false));
+    bF.style.marginTop = '8px';
+    botones.appendChild(bV);
+    botones.appendChild(bF);
+    zona.appendChild(botones);
+    zona.appendChild(zonaFB);
+
+    function responder(resp){
+      if(respondida) return;
+      respondida = true;
+      bV.disabled = true;
+      bF.disabled = true;
+      const correcto = resp === item.respuesta;
+      if(correcto) datos.aciertos++;
+      zonaFB.appendChild(el('div', 'feedback ' + (correcto ? 'ok' : 'no'),
+        correcto ? '¡Correcto! 🎉' : 'No exactamente. ' + escapar(item.aclaracion)));
+      const sig = botonRotulo(datos.indice < 2 ? 'Siguiente ➜' : 'Ver resultado ➜', 'primary', () => {
+        datos.indice++;
+        pasoPregunta();
+      });
+      sig.style.marginTop = '8px';
+      zonaFB.appendChild(sig);
+    }
+  }
+  function fin(){
+    const a = datos.aciertos;
+    terminarReto(a >= 3 ? 'verde' : a === 2 ? 'amarillo' : 'rojo');
+  }
+  pasoLecturaCommon(zona, cita, 'Ir a las preguntas ➜', pasoPregunta);
+}
+
+/* ---------- Reto D: Selección Simple ---------- */
+function retoSS(cont){
+  const cita = estado.reto.cita;
+  const datos = estado.reto.datos;
+  datos.indice = 0;
+  datos.aciertos = 0;
+
+  headReto(cont, 'ss', 'Respondan en equipo: 3 preguntas con 3 opciones cada una.');
+  const zona = el('div', '');
+  cont.appendChild(zona);
+
+  function pasoPregunta(){
+    if(datos.indice >= 3){ fin(); return; }
+    const item = cita.ss[datos.indice];
+    zona.innerHTML = '';
+    zona.appendChild(el('p', 'hint', 'Pregunta ' + (datos.indice + 1) + ' de 3'));
+    zona.appendChild(el('div', 'gesto', escapar(item.pregunta)));
+    const botones = el('div', '');
+    const zonaFB = el('div', '');
+    let respondida = false;
+    item.opciones.forEach((op, i) => {
+      const b = botonRotulo(escapar(op), 'sec opcion-btn', () => {
+        if(respondida) return;
+        respondida = true;
+        const correcto = i === item.correcta;
+        if(correcto) datos.aciertos++;
+        Array.from(botones.children).forEach((bb, bi) => {
+          bb.disabled = true;
+          if(bi === item.correcta) bb.classList.add('correcta');
+          else if(bi === i) bb.classList.add('incorrecta');
+        });
+        zonaFB.appendChild(el('div', 'feedback ' + (correcto ? 'ok' : 'no'),
+          correcto ? '¡Correcto! 🎉' : 'No exactamente. ' + escapar(item.aclaracion)));
+        const sig = botonRotulo(datos.indice < 2 ? 'Siguiente ➜' : 'Ver resultado ➜', 'primary', () => {
+          datos.indice++;
+          pasoPregunta();
+        });
+        sig.style.marginTop = '8px';
+        zonaFB.appendChild(sig);
+      });
+      botones.appendChild(b);
+    });
+    zona.appendChild(botones);
+    zona.appendChild(zonaFB);
+  }
+  function fin(){
+    const a = datos.aciertos;
+    terminarReto(a >= 3 ? 'verde' : a === 2 ? 'amarillo' : 'rojo');
+  }
+  pasoLecturaCommon(zona, cita, 'Ir a las preguntas ➜', pasoPregunta);
+}
+
+/* ---------- Reto E: Pareamiento ---------- */
+function retoPares(cont){
+  const cita = estado.reto.cita;
+  const datos = estado.reto.datos;
+  const total = cita.pares.length;
+  datos.errores = 0;
+  datos.hechos = 0;
+  datos.sel = null;
+
+  headReto(cont, 'pares', 'Une cada elemento de la izquierda con su pareja de la derecha, según la cita.');
+  const zona = el('div', '');
+  cont.appendChild(zona);
+
+  function pasoTablero(){
+    zona.innerHTML = '';
+    zona.appendChild(el('p', 'hint', 'Toca un elemento de la izquierda y luego su pareja de la derecha. Errores: <strong id="cont-errores">0</strong>'));
+    const tablero = el('div', 'pares-tablero');
+    const colIzq = el('div', 'pares-col');
+    const colDer = el('div', 'pares-col');
+    tablero.appendChild(colIzq);
+    tablero.appendChild(colDer);
+    zona.appendChild(tablero);
+
+    const izq = barajar(cita.pares.map((p, i) => ({ texto:p[0], id:i })));
+    const der = barajar(cita.pares.map((p, i) => ({ texto:p[1], id:i })));
+    let bloqueo = false;
+
+    izq.forEach((item) => {
+      const b = el('div', 'par-item', escapar(item.texto));
+      b.addEventListener('click', () => {
+        if(b.classList.contains('emparejado') || bloqueo) return;
+        colIzq.querySelectorAll('.par-item').forEach((x) => x.classList.remove('seleccionado'));
+        b.classList.add('seleccionado');
+        datos.sel = { id:item.id, elem:b };
+      });
+      colIzq.appendChild(b);
+    });
+    der.forEach((item) => {
+      const b = el('div', 'par-item', escapar(item.texto));
+      b.addEventListener('click', () => {
+        if(b.classList.contains('emparejado') || bloqueo || !datos.sel) return;
+        const sel = datos.sel;
+        if(sel.id === item.id){
+          sel.elem.classList.remove('seleccionado');
+          sel.elem.classList.add('emparejado');
+          b.classList.add('emparejado');
+          datos.sel = null;
+          datos.hechos++;
+          if(datos.hechos >= total) later(fin, 700);
+        } else {
+          datos.errores++;
+          const ce = $('cont-errores');
+          if(ce) ce.textContent = String(datos.errores);
+          bloqueo = true;
+          b.classList.add('error');
+          sel.elem.classList.add('error');
+          later(() => {
+            b.classList.remove('error');
+            sel.elem.classList.remove('error');
+            sel.elem.classList.remove('seleccionado');
+            datos.sel = null;
+            bloqueo = false;
+          }, 550);
+        }
+      });
+      colDer.appendChild(b);
+    });
+  }
+  function fin(){
+    const e = datos.errores;
+    terminarReto(e <= 1 ? 'verde' : e === 2 ? 'amarillo' : 'rojo');
+  }
+  pasoLecturaCommon(zona, cita, 'Ir al pareamiento ➜', pasoTablero);
+}
+
+/* ---------- Fin de reto y resultado ---------- */
+function terminarReto(resultado){
+  if(!estado.reto || estado.reto.finalizado) return;
+  estado.reto.finalizado = true;
+  limpiarTemporizadores();
+  const j = estado.jugadores[estado.turno];
+  j.ultimo = resultado;
+  // Pintar la casilla con el mejor logro alcanzado
+  const idx = j.pos - 1;
+  const actual = estado.casillas[idx];
+  if(!actual || RANK[resultado] > RANK[actual]) estado.casillas[idx] = resultado;
+  renderTablero();
+
+  mostrarPantalla('scr-juego');
+  const panel = $('panel');
+  panel.innerHTML = '';
+  const info = RESULTADO_INFO[resultado];
+  panel.appendChild(el('div', 'resultado-grande', info.emoji));
+  panel.appendChild(el('h2', '', 'Resultado del reto: ' + info.nombre));
+  panel.appendChild(el('p', '', info.mensaje));
+  panel.appendChild(el('p', '', '<strong>' + escapar(j.nombre) + '</strong> está en la casilla <strong>' + j.pos + '</strong>.' +
+    (j.pos >= 15 ? ' ¡Llegó al jardín! 🎉' : '') +
+    ' En su próximo turno: dado <strong>' + info.dado + '</strong> (1–' + RANGO[info.dado] + ')' +
+    (info.dado === 'verde' ? ' y el equipo elige el reto.' : ' con reto sorteado al azar.')));
+  panel.appendChild(botonRotulo('Continuar ➜', 'primary big', despuesDelTurno));
+}
+
+/* ---------- Pantalla final ---------- */
+function mostrarFinal(){
+  limpiarTemporizadores();
+  mostrarPantalla('scr-final');
+  const cont = $('final-contenido');
+  cont.innerHTML = '';
+
+  cont.appendChild(el('div', 'hero',
+    '<div class="flor-hero">🌻</div><h1>¡El jardín floreció por completo!</h1>' +
+    '<p class="sub">Lo lograron juntos: cada cita compartida es una semilla de servicio y unidad.</p>'));
+
+  const jard = el('div', 'jardin-grande card');
+  const svg = crearJardinSVG();
+  svg.classList.add('celebra');
+  svg.querySelectorAll('.flor').forEach((f, i) => {
+    f.classList.add('florecida');
+    f.style.animationDelay = (i * 0.12) + 's';
+  });
+  jard.appendChild(svg);
+  cont.appendChild(jard);
+
+  cont.appendChild(el('div', 'card',
+    '<p class="cita-texto">«El mérito del hombre reside en el servicio y la virtud, y no en la pompa de las riquezas y la opulencia».</p>' +
+    '<p class="hint" style="text-align:right">— Bahá’u’lláh</p>' +
+    '<p>Gracias por florecer juntos. Que la unidad que practicaron hoy siga creciendo en cada servicio que realicen.</p>'));
+
+  const vistas = [];
+  estado.vistas.forEach((i) => { if(vistas.indexOf(i) === -1) vistas.push(i); });
+  const tarjeta = el('div', 'card lista-citas');
+  tarjeta.appendChild(el('h2', '', '📖 Citas descubiertas en esta partida (' + vistas.length + ')'));
+  if(vistas.length === 0){
+    tarjeta.appendChild(el('p', 'hint', 'Aún no descubrieron citas.'));
+  }
+  vistas.forEach((i) => {
+    const c = CITAS[i];
+    const item = el('div', 'cita-item');
+    item.appendChild(el('div', '', escapar(c.texto)));
+    item.appendChild(el('div', 'fuente', '— ' + escapar(c.fuente)));
+    tarjeta.appendChild(item);
+  });
+  cont.appendChild(tarjeta);
+
+  cont.appendChild(botonRotulo('🌱 Nueva partida', 'primary big', reiniciar));
+  lanzarPetalos();
+}
+function lanzarPetalos(){
+  const emojis = ['🌸','🌼','💛','🌷','✨'];
+  for(let i = 0; i < 18; i++){
+    const p = el('div', 'petalo', emojis[AZAR(emojis.length)]);
+    p.style.left = (AZAR(100)) + 'vw';
+    p.style.fontSize = (1 + Math.random() * 0.9) + 'rem';
+    p.style.animationDuration = (3 + Math.random() * 3) + 's';
+    p.style.animationDelay = (Math.random() * 4) + 's';
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 11000);
+  }
+}
+
+/* ---------- Arranque ---------- */
+renderRegistro();
+iniciarEventosRegistro();
+
+</script>
+</body>
+</html>
