@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#35876A"/>
+      <stop offset="1" stop-color="#1E5B41"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- sol dorado -->
+  <g stroke="#E9C46A" stroke-width="12" stroke-linecap="round">
+    <line x1="420" y1="20" x2="420" y2="34"/>
+    <line x1="420" y1="118" x2="420" y2="132"/>
+    <line x1="364" y1="76" x2="378" y2="76"/>
+    <line x1="462" y1="76" x2="476" y2="76"/>
+    <line x1="380" y1="36" x2="390" y2="46"/>
+    <line x1="450" y1="106" x2="460" y2="116"/>
+    <line x1="460" y1="36" x2="450" y2="46"/>
+    <line x1="390" y1="106" x2="380" y2="116"/>
+  </g>
+  <circle cx="420" cy="76" r="34" fill="#E9C46A"/>
+  <!-- colinas -->
+  <path d="M0 372 Q 128 328 256 366 T 512 352 L 512 512 L 0 512 Z" fill="#2E7D5B"/>
+  <path d="M0 428 Q 150 392 300 424 T 512 414 L 512 512 L 0 512 Z" fill="#57B48C" opacity="0.65"/>
+  <!-- sendero en S -->
+  <path d="M150 512 C 150 452 330 470 330 396 C 330 322 170 342 170 268" fill="none" stroke="#F3ECDB" stroke-width="26" stroke-linecap="round" opacity="0.95"/>
+  <path d="M150 512 C 150 452 330 470 330 396 C 330 322 170 342 170 268" fill="none" stroke="#D9CBA8" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 22"/>
+  <!-- flor principal: tallo y hojas -->
+  <line x1="256" y1="300" x2="256" y2="452" stroke="#F3ECDB" stroke-width="16" stroke-linecap="round"/>
+  <ellipse cx="226" cy="382" rx="27" ry="12" fill="#8FCBA8" transform="rotate(-32 226 382)"/>
+  <ellipse cx="286" cy="414" rx="27" ry="12" fill="#8FCBA8" transform="rotate(28 286 414)"/>
+  <!-- pétalos -->
+  <g fill="#FAF6EE">
+    <circle cx="256" cy="152" r="46"/>
+    <circle cx="311" cy="184" r="46"/>
+    <circle cx="311" cy="247" r="46"/>
+    <circle cx="256" cy="278" r="46"/>
+    <circle cx="201" cy="247" r="46"/>
+    <circle cx="201" cy="184" r="46"/>
+  </g>
+  <!-- centro dorado -->
+  <circle cx="256" cy="215" r="38" fill="#C9962B"/>
+  <circle cx="256" cy="215" r="38" fill="none" stroke="#9A7220" stroke-width="6"/>
+  <circle cx="256" cy="215" r="14" fill="#E9C46A"/>
+</svg>
